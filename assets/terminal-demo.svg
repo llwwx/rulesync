@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="588" viewBox="0 0 820 588" role="img" aria-label="rulesync CLI terminal demonstration">
+  <defs>
+    <linearGradient id="bg-grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f141b"/>
+      <stop offset="100%" stop-color="#0b0e14"/>
+    </linearGradient>
+    <style>
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+      }
+      .title {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 12px;
+        fill: #8b949e;
+      }
+      .prompt { fill: #7ee787; font-weight: 700; }
+      .cmd { fill: #f0f6fc; font-weight: 600; }
+      .comment { fill: #6e7681; }
+      .ok { fill: #3fb950; font-weight: 700; }
+      .upd { fill: #58a6ff; font-weight: 700; }
+      .drift { fill: #d29922; font-weight: 700; }
+      .err { fill: #ff7b72; font-weight: 700; }
+      .target { fill: #c9d1d9; }
+      .path { fill: #8b949e; }
+      .path-hi { fill: #e6edf3; }
+      .hunk { fill: #58a6ff; }
+      .del { fill: #ffa198; }
+      .add { fill: #7ee787; }
+    </style>
+  </defs>
+
+  <!-- Terminal Window Container -->
+  <rect x="8" y="8" width="804" height="572" rx="12" fill="url(#bg-grad)" stroke="#30363d" stroke-width="1.2"/>
+
+  <!-- Window Title Bar -->
+  <path d="M 8 20 Q 8 8 20 8 L 800 8 Q 812 8 812 20 L 812 46 L 8 46 Z" fill="#161b22"/>
+  <line x1="8" y1="46" x2="812" y2="46" stroke="#30363d" stroke-width="1"/>
+
+  <!-- macOS Window Controls -->
+  <circle cx="30" cy="27" r="6" fill="#ff5f56"/>
+  <circle cx="50" cy="27" r="6" fill="#ffbd2e"/>
+  <circle cx="70" cy="27" r="6" fill="#27c93f"/>
+  <text x="410" y="31" text-anchor="middle" class="title">rulesync — .rulesync/rules.md → AGENTS.md, CLAUDE.md, Copilot &amp; Cursor .mdc</text>
+
+  <!-- Step 1: rulesync sync -->
+  <text y="78" class="mono">
+    <tspan x="32" class="prompt">$</tspan>
+    <tspan x="48" class="cmd">rulesync sync</tspan>
+    <tspan x="556" class="comment"># 1 source → 4 AI tool targets</tspan>
+  </text>
+  <text y="102" class="mono">
+    <tspan x="48" class="ok">CREATED</tspan>
+    <tspan x="164" class="target">agents</tspan>
+    <tspan x="272" class="path">AGENTS.md</tspan>
+  </text>
+  <text y="122" class="mono">
+    <tspan x="48" class="ok">CREATED</tspan>
+    <tspan x="164" class="target">claude</tspan>
+    <tspan x="272" class="path">CLAUDE.md</tspan>
+  </text>
+  <text y="142" class="mono">
+    <tspan x="48" class="ok">CREATED</tspan>
+    <tspan x="164" class="target">copilot</tspan>
+    <tspan x="272" class="path">.github/copilot-instructions.md</tspan>
+  </text>
+  <text y="162" class="mono">
+    <tspan x="48" class="ok">CREATED</tspan>
+    <tspan x="164" class="target">cursor</tspan>
+    <tspan x="272" class="path">.cursor/rules/project.mdc</tspan>
+  </text>
+  <text x="32" y="188" class="mono path">Sync complete: 4 written, 0 unchanged (4 total).</text>
+
+  <!-- Step 2: rulesync check with unified diff -->
+  <text y="226" class="mono">
+    <tspan x="32" class="prompt">$</tspan>
+    <tspan x="48" class="cmd">rulesync check --diff</tspan>
+    <tspan x="556" class="comment"># CI / pre-commit drift guard</tspan>
+  </text>
+  <text y="250" class="mono">
+    <tspan x="48" class="ok">OK</tspan>
+    <tspan x="164" class="target">agents</tspan>
+    <tspan x="272" class="path">AGENTS.md</tspan>
+  </text>
+  <text y="270" class="mono">
+    <tspan x="48" class="drift">DRIFT</tspan>
+    <tspan x="164" class="target">claude</tspan>
+    <tspan x="272" class="path-hi">CLAUDE.md</tspan>
+    <tspan x="366" class="drift">(target modified locally; run 'rulesync sync')</tspan>
+  </text>
+
+  <!-- Unified Diff Block -->
+  <text x="76" y="292" class="mono path">--- expected/CLAUDE.md</text>
+  <text x="76" y="311" class="mono path">+++ actual/CLAUDE.md</text>
+  <text x="76" y="330" class="mono hunk">@@ -5,3 +5,3 @@</text>
+  <text x="84" y="349" class="mono path">- Keep changes minimal, focused, and easy to review.</text>
+  <rect x="70" y="355" width="706" height="19" rx="3" fill="#ff7b72" fill-opacity="0.13"/>
+  <text x="76" y="369" class="mono del">-- Run pytest locally before opening a pull request.</text>
+  <rect x="70" y="375" width="706" height="19" rx="3" fill="#3fb950" fill-opacity="0.13"/>
+  <text x="76" y="389" class="mono add">+- Ad-hoc edit made directly in CLAUDE.md (out of sync!)</text>
+
+  <text y="413" class="mono">
+    <tspan x="48" class="ok">OK</tspan>
+    <tspan x="164" class="target">copilot</tspan>
+    <tspan x="272" class="path">.github/copilot-instructions.md</tspan>
+  </text>
+  <text y="433" class="mono">
+    <tspan x="48" class="ok">OK</tspan>
+    <tspan x="164" class="target">cursor</tspan>
+    <tspan x="272" class="path">.cursor/rules/project.mdc</tspan>
+  </text>
+  <text y="459" class="mono">
+    <tspan x="32" class="err">Check failed:</tspan>
+    <tspan class="target"> 1 issue(s) across 4 target(s).</tspan>
+  </text>
+
+  <!-- Step 3: rulesync sync && rulesync check -->
+  <text y="497" class="mono">
+    <tspan x="32" class="prompt">$</tspan>
+    <tspan x="48" class="cmd">rulesync sync &amp;&amp; rulesync check</tspan>
+  </text>
+  <text y="521" class="mono">
+    <tspan x="48" class="upd">UPDATED</tspan>
+    <tspan x="164" class="target">claude</tspan>
+    <tspan x="272" class="path">CLAUDE.md</tspan>
+    <tspan x="366" class="comment">(1 written, 3 unchanged — mtime preserved)</tspan>
+  </text>
+  <text x="32" y="549" class="mono ok">All 4 target(s) are in sync.</text>
+</svg>
