@@ -1,0 +1,7 @@
+# rulesync self-hosted configuration (dogfooding)
+version: 1
+source: .rulesync/rules.md
+
+targets:
+  agents: true
+  claude: true

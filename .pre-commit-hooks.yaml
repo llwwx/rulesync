@@ -1,0 +1,7 @@
+- id: rulesync-check
+  name: rulesync check
+  description: Verify generated AI coding tool rule files exist and match the Single Source of Truth.
+  entry: rulesync check
+  language: python
+  pass_filenames: false
+  always_run: true
