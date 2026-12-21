@@ -27,7 +27,13 @@ def _construct_unique_mapping(loader: Any, node: yaml.MappingNode, deep: bool = 
     mapping: dict[Any, Any] = {}
     for key_node, value_node in node.value:
         key = loader.construct_object(key_node, deep=deep)
-        if key in mapping:
+        try:
+            duplicate = key in mapping
+        except TypeError as exc:
+            raise yaml.constructor.ConstructorError(
+                "while constructing a mapping", node.start_mark, "found unhashable key", key_node.start_mark
+            ) from exc
+        if duplicate:
             raise yaml.constructor.ConstructorError(
                 "while constructing a mapping", node.start_mark, f"found duplicate key {key!r}", key_node.start_mark
             )
@@ -78,6 +84,10 @@ def _collision_key(path: Path) -> str:
     return os.path.normcase(os.path.normpath(str(path)))
 
 
+def _nested_path_collision(first: str, second: str) -> bool:
+    return first.startswith(second + os.sep) or second.startswith(first + os.sep)
+
+
 def _parse_target_entry(project_root: Path, name: str, raw_entry: Any) -> TargetConfig:
     spec = get_adapter(name)
     entry = {"enabled": raw_entry} if isinstance(raw_entry, bool) else raw_entry
@@ -123,6 +133,8 @@ def load_config(config_path: Path) -> WorkspaceConfig:
         raise ConfigError(f"Configuration path '{config_path}' is a symbolic link; refusing to load.")
     if stat.S_ISDIR(cfg_st.st_mode):
         raise ConfigError(f"Configuration path is a directory: '{lexical_str}'.")
+    if not stat.S_ISREG(cfg_st.st_mode):
+        raise ConfigError(f"Configuration path is not a regular file: '{lexical_str}'.")
 
     cfg_dir, cfg_name = os.path.split(lexical_str)
     root_real_str = os.path.realpath(cfg_dir)
@@ -165,13 +177,16 @@ def load_config(config_path: Path) -> WorkspaceConfig:
         tcfg = _parse_target_entry(project_root, raw_name, raw_entry)
         assert tcfg.resolved_output is not None
         out_rel, out_key = tcfg.output_rel_posix, _collision_key(tcfg.resolved_output)
-        if out_key == src_key:
+        if out_key == src_key or _nested_path_collision(out_key, src_key):
             raise ConfigError(f"Path collision: target '{raw_name}' output '{out_rel}' collides with source file '{source_rel_posix}'.")
-        if out_key == cfg_key:
+        if out_key == cfg_key or _nested_path_collision(out_key, cfg_key):
             raise ConfigError(f"Path collision: target '{raw_name}' output '{out_rel}' collides with configuration file '{resolved_cfg.name}'.")
         if out_key in seen_outputs:
             prev_t, prev_r = seen_outputs[out_key]
             raise ConfigError(f"Duplicate target output path: targets '{prev_t}' ('{prev_r}') and '{raw_name}' ('{out_rel}') resolve to the same file.")
+        for old_key, (prev_t, prev_r) in seen_outputs.items():
+            if _nested_path_collision(out_key, old_key):
+                raise ConfigError(f"Target output path collision: '{prev_t}' ('{prev_r}') and '{raw_name}' ('{out_rel}') require a file to also be a directory.")
         seen_outputs[out_key] = (raw_name, out_rel)
         targets[raw_name] = tcfg
 

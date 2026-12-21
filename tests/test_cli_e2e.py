@@ -204,3 +204,14 @@ def test_cli_check_diff_preserves_list_context_indent_and_rich_markup_literals(
     assert "       - Follow [link](https://example.com) and \\[TODO] notes." in out_lines
     assert "      -- Replace this list item." in out_lines
     assert "      +- Added [bold]literal[/bold] with [link](https://example.com)." in out_lines
+
+
+def test_init_source_with_yaml_metacharacters_round_trips(tmp_project: Path) -> None:
+    from rulesync.config import load_config
+
+    cfg = tmp_project / ".rulesync.yaml"
+    source = "team rules # 研究.md"
+    assert invoke_cli(["-c", str(cfg), "init", "--source", source]).exit_code == 0
+    assert load_config(cfg).source_rel_posix == source
+    assert invoke_cli(["-c", str(cfg), "sync"]).exit_code == 0
+    assert invoke_cli(["-c", str(cfg), "check"]).exit_code == 0

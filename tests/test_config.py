@@ -173,3 +173,49 @@ targets:
     assert cfg.project_root == real_repo.resolve()
     assert cfg.config_path == cfg_path.resolve()
     assert cfg.source_path == (real_repo / ".rulesync" / "rules.md").resolve()
+
+
+def test_unhashable_yaml_key_has_config_error(tmp_project: Path) -> None:
+    cfg = _write_cfg(tmp_project, "version: 1\nsource: a.md\ntargets:\n  ? [claude, agents]\n  : true\n")
+    with pytest.raises(ConfigError, match="unhashable key"):
+        load_config(cfg)
+
+
+def test_nested_target_paths_cannot_partially_write(tmp_project: Path) -> None:
+    from rulesync.engine import run_sync
+
+    (tmp_project / "source.md").write_text("# rules", encoding="utf-8")
+    cfg = _write_cfg(
+        tmp_project,
+        "version: 1\nsource: source.md\ntargets:\n  agents:\n    output: nested\n"
+        "  claude:\n    output: nested/file.md\n",
+    )
+    with pytest.raises(ConfigError, match="Target output path collision"):
+        run_sync(cfg)
+    assert not (tmp_project / "nested").exists()
+
+
+def test_nonregular_config_source_and_output_rejected(tmp_project: Path) -> None:
+    import os
+
+    from rulesync import ConflictError
+    from rulesync.engine import run_check, run_init, run_sync
+
+    if not hasattr(os, "mkfifo"):
+        pytest.skip("named pipe creation requires a POSIX filesystem")
+    cfg = tmp_project / ".rulesync.yaml"
+    os.mkfifo(cfg)
+    with pytest.raises(ConfigError, match="not a regular file"):
+        load_config(cfg)
+    with pytest.raises(ConflictError, match="not a regular file"):
+        run_init(cfg, force=True)
+    cfg.unlink()
+    cfg = _write_cfg(tmp_project, "version: 1\nsource: source.md\ntargets:\n  claude: true\n")
+    source = tmp_project / "source.md"
+    os.mkfifo(source)
+    with pytest.raises(ConfigError, match="not a regular file"):
+        run_check(cfg)
+    source.unlink()
+    source.write_text("# Rules", encoding="utf-8")
+    os.mkfifo(tmp_project / "CLAUDE.md")
+    assert run_sync(cfg, force=True).blocked

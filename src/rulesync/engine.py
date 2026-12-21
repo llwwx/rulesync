@@ -125,8 +125,10 @@ _DRY_STATUS_MAP = {
 
 
 def _default_config_yaml(source_rel_posix: str) -> str:
+    from json import dumps
+
     return (
-        f"# rulesync configuration\nversion: 1\nsource: {source_rel_posix}\n\ntargets:\n"
+        f"# rulesync configuration\nversion: 1\nsource: {dumps(source_rel_posix, ensure_ascii=False)}\n\ntargets:\n"
         "  agents: true\n  claude: true\n  gemini: false\n  copilot: true\n  windsurf: false\n  cursor-legacy: false\n"
         '  cursor:\n    enabled: true\n    output: .cursor/rules/project.mdc\n    options:\n'
         '      description: "Project coding standards and rules managed by rulesync"\n      globs:\n      always_apply: true\n'
@@ -149,10 +151,8 @@ def write_utf8_lf(path: Path, content: str) -> None:
 
     fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=".rulesync-tmp-")
     try:
-        try:
-            os.write(fd, data)
-        finally:
-            os.close(fd)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(data)
         os.chmod(tmp_name, target_mode)
         os.replace(tmp_name, path)
     except BaseException:
@@ -185,7 +185,9 @@ def _inspect_path(project_root: Path, rel_posix: str, safe_dirs: set[str]) -> tu
         if is_symlink_stat(cur_str, st):
             return "UNSAFE", ("target path is a symbolic link" if is_last else f"parent path '{prefix}' is a symbolic link")
         if is_last:
-            return ("UNSAFE", "target path is a directory") if stat.S_ISDIR(st.st_mode) else ("FILE", None)
+            if stat.S_ISDIR(st.st_mode):
+                return "UNSAFE", "target path is a directory"
+            return ("FILE", None) if stat.S_ISREG(st.st_mode) else ("UNSAFE", "target path is not a regular file")
         if not stat.S_ISDIR(st.st_mode):
             return "UNSAFE", f"parent path '{prefix}' is an existing non-directory file"
         safe_dirs.add(prefix)
@@ -248,6 +250,8 @@ def run_init(
             raise ConflictError(f"Configuration path '{config_path}' is a symbolic link; refusing to overwrite.")
         if stat.S_ISDIR(cfg_st.st_mode):
             raise ConflictError(f"Configuration path '{config_path}' is a directory; refusing to overwrite.")
+        if not stat.S_ISREG(cfg_st.st_mode):
+            raise ConflictError(f"Configuration path '{config_path}' is not a regular file; refusing to overwrite.")
     if not lexical_cfg.parent.exists():
         raise ConfigError(f"Parent directory does not exist: '{lexical_cfg.parent}'.")
 
