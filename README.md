@@ -2,7 +2,7 @@
 
 # rulesync
 
-**One Markdown source. Every AI coding agent. Zero rule drift.**
+**One Markdown source. Seven coding-tool targets. Detect rule drift in CI.**
 
 Deterministically generate and verify `CLAUDE.md`, `AGENTS.md`, Cursor `.mdc`, GitHub Copilot, Gemini, and Windsurf rule files from a Single Source of Truth.
 
@@ -10,7 +10,7 @@ Deterministically generate and verify `CLAUDE.md`, `AGENTS.md`, Cursor `.mdc`, G
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4c566a)](#supported-ai-tools)
 [![Dependencies](https://img.shields.io/badge/dependencies-PyYAML%20only-009688)](#performance--engineering-rigor)
-[![Tests](https://img.shields.io/badge/tests-67%20passed%20(Hypothesis)-2ea043)](#performance--engineering-rigor)
+[![Property tests](https://img.shields.io/badge/tests-Hypothesis-2ea043)](#performance--engineering-rigor)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **`English` \| [`简体中文`](README.zh-CN.md)**
@@ -19,9 +19,52 @@ Deterministically generate and verify `CLAUDE.md`, `AGENTS.md`, Cursor `.mdc`, G
 
 <br>
 
-<img src="assets/terminal-demo.svg" width="800" alt="rulesync terminal demo">
+<img src="assets/terminal-demo.svg" width="780" alt="rulesync terminal demo">
 
 </div>
+
+---
+
+## Quick Start
+
+Requires Python 3.10+ and Git. Install this repository directly (PyYAML is the sole runtime dependency):
+
+```bash
+git clone https://github.com/llwwx/rulesync.git
+cd rulesync
+python -m pip install .
+cd ..
+```
+
+Start in a fresh directory so your existing rules remain untouched:
+
+```bash
+mkdir rulesync-demo
+cd rulesync-demo
+rulesync init
+rulesync sync
+rulesync check --diff
+```
+
+Actual summary for the default template's four enabled targets:
+
+```text
+All 4 target(s) are in sync.
+```
+
+For daily edits, update `.rulesync/rules.md` once and run `rulesync sync`. If someone manually edits a generated file, `rulesync check --diff` exits 1 with the textual difference.
+
+### Adopt existing rule files
+
+Choose your authoritative rules, for example `CLAUDE.md`. Import them first and preview changes:
+
+```bash
+rulesync init --from CLAUDE.md
+rulesync sync --dry-run --force
+```
+
+> [!IMPORTANT]
+> A normal `rulesync sync` aborts before writing when unmanaged targets conflict. Back up existing files, review the preview, and merge unique target-specific rules into the canonical source. Only then run `rulesync sync --force` explicitly to adopt the files. Routine syncs and `check --diff` need no `--force`.
 
 ---
 
@@ -64,7 +107,7 @@ flowchart LR
 - **Single runtime dependency & instant cold start**: Built strictly on Python's standard library (`argparse`) plus `PyYAML` (LibYAML C-accelerated when available). Zero network calls, no telemetry, no daemon, millisecond CLI startup.
 - **Position-anchored markers, All-or-Nothing preflight & `os.lstat` guard**: Every generated file carries a strictly anchored `<!-- rulesync:managed:v1 | source: ... | sha256: ... | DO NOT EDIT -->` header. Pre-existing unmanaged files abort the entire sync batch before touching disk unless `--force` is passed. Every path component (`config`, `source`, `--from`, `output`) is verified via `os.lstat` so directories and symlinks are never overwritten or followed, even with `--force`.
 - **Native Cursor `.mdc` frontmatter**: Keeps YAML frontmatter (`---`) strictly on line 1 so Cursor's rule parser works natively, renders unset `globs` cleanly as `globs:` (never `globs: null`), escapes arbitrary Unicode/control scalars losslessly, and anchors the managed marker immediately after the closing `---`.
-- **Deterministic UTF-8 LF & crash-atomic `os.replace`**: Strips UTF-8 BOMs, normalizes CRLF/CR to LF (`\n`), writes via sibling temp-file + `os.replace` (preserving POSIX `umask` and existing file modes), and short-circuits unchanged targets via byte-equality (`memcmp`) to preserve `mtime`.
+- **Deterministic UTF-8 LF & per-file atomic `os.replace`**: Strips UTF-8 BOMs, normalizes CRLF/CR to LF (`\n`), writes via sibling temp-file + `os.replace` (preserving POSIX `umask` and existing file modes), and short-circuits unchanged targets via byte-equality (`memcmp`) to preserve `mtime`.
 - **Two-tier drift diagnostics**: `rulesync check --diff` compares full expected output bytes against disk while reading the embedded source `sha256` to pinpoint whether drift came from an unsynced source edit, an unauthorized edit to a generated file, a `.rulesync.yaml` option change, or CRLF/BOM conversion.
 
 ---
@@ -84,40 +127,6 @@ Every built-in target supports overriding its destination path via `targets.<nam
 | `windsurf` | Windsurf IDE | `.windsurfrules` | Markdown + line-1 HTML managed header |
 
 ---
-
-## Quick Start
-
-### 1. Install
-
-```bash
-# Isolated CLI install via uv or pipx (recommended)
-uv tool install git+https://github.com/llwwx/rulesync.git
-# or
-pipx install git+https://github.com/llwwx/rulesync.git
-
-# Local development / contributor setup
-git clone https://github.com/llwwx/rulesync.git
-cd rulesync
-uv venv && uv pip install -e ".[dev]"
-```
-
-*(Once published to PyPI: `uv tool install rulesync` / `pipx install rulesync` / `pip install rulesync`.)*
-
-### 2. Initialize, Sync, and Verify in 30 Seconds
-
-```bash
-# 1. Import existing rules from CLAUDE.md (or run `rulesync init` for a clean starter template)
-rulesync init --from CLAUDE.md
-
-# 2. Adopt existing handwritten target files on first run (subsequent runs: `rulesync sync`)
-rulesync sync --force
-
-# 3. Verify all enabled targets match the Single Source of Truth
-rulesync check --diff
-```
-
-> [!IMPORTANT]
-> **Why `--force` on the first sync?** If your repository already has handwritten `CLAUDE.md` or `AGENTS.md` files (without a `rulesync:managed:v1` marker), `rulesync sync` aborts the entire batch by default so manual rules are never overwritten accidentally. Pass `--force` **once** to adopt existing files; routine `rulesync sync` runs thereafter update managed files automatically while continuing to protect any unmanaged files, directories, and symlinks.
 
 ### Configuration
 
@@ -174,11 +183,16 @@ name: Verify AI Rules
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   rulesync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -202,15 +216,15 @@ repos:
 
 ## Performance & Engineering Rigor
 
-`rulesync` is engineered to stay minimal, fast, and empirically verifiable (reproducible via `python scripts/bench.py` and `pytest -v`):
+The original v0.1.0 performance snapshot is retained below; results vary by Python installation and workload. Re-run `python scripts/bench.py` and `pytest -v` locally:
 
 | Metric | Empirical Measurement (`v0.1.0`) |
 | :--- | :--- |
-| **Core Package Size** | **5** Python modules (`~930 SLOC`, 100% type-annotated, `~21 KB` wheel) |
+| **Original benchmark package size** | **5** Python modules (`~930 SLOC`, 100% type-annotated, `~21 KB` wheel) |
 | **Runtime Dependencies** | **1** (`PyYAML` only — zero `typer` / `rich` / `pydantic` import tree; `-61.8%` `sys.modules` on `check`) |
 | **In-Memory Render Throughput** | **> 1,030,000 target renders/sec** (`~147,600` full 7-target suites/sec; custom single-line YAML frontmatter serializer) |
 | **Steady-State Disk Verification** | `memcmp` byte-equality fast path after single-pass `os.lstat` with cached parent prefixes |
-| **Automated Test Suite** | **67** unit, CLI E2E, and **Hypothesis** property-based tests (`200` generated examples per property) |
+| **Automated Test Suite** | **67** unit, CLI E2E, and **Hypothesis** property-based tests in the original benchmark; 71 passed in the latest local regression audit |
 
 <details>
 <summary><b>Formal Invariants Verified by Hypothesis (Click to expand)</b></summary>
@@ -247,6 +261,24 @@ ADAPTER_REGISTRY: dict[str, TargetSpec] = {
 For tools requiring YAML frontmatter, pass `frontmatter=True` to `TargetSpec` (see `serialize_cursor_frontmatter` in `src/rulesync/adapters.py`).
 
 ---
+
+## Troubleshooting, scope & contributing
+
+- **UNMANAGED / CONFLICT:** use the dry-run adoption procedure above. Never force writes simply to silence the checker.
+- **DRIFT:** edit the canonical source, then sync. Run `rulesync check --diff` to distinguish generated-file drift from configuration or source changes.
+- **Invalid YAML or path:** inspect duplicate keys, overlapping output paths and non-regular files. The config directory is always the project root.
+- **What this verifies:** deterministic byte parity and declared file placement; it does not interpret rule meaning, enforce agent behavior, or guarantee transaction-wide atomicity during I/O failure. Managed hashes identify content, not a cryptographic signature.
+
+For contributions:
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -v
+rulesync check --diff
+python scripts/bench.py
+```
+
+Follow [the repository rules](AGENTS.md) and provide a minimal reproducible configuration for regressions.
 
 ## License
 

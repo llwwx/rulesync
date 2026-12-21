@@ -2,7 +2,7 @@
 
 # rulesync
 
-**一份 Markdown 规则源，同步所有 AI 编程工具，彻底告别规则漂移。**
+**一份 Markdown 规则源，同步七种工具目标，CI 自动发现规则漂移。**
 
 基于单一事实来源（Single Source of Truth），确定性生成并校验 `CLAUDE.md`、`AGENTS.md`、Cursor `.mdc`、GitHub Copilot、Gemini 与 Windsurf 规则文件。
 
@@ -10,7 +10,7 @@
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4c566a)](#支持的-ai-编程工具)
 [![Dependencies](https://img.shields.io/badge/dependencies-PyYAML%20only-009688)](#实证性能与工程严谨性)
-[![Tests](https://img.shields.io/badge/tests-67%20passed%20(Hypothesis)-2ea043)](#实证性能与工程严谨性)
+[![Property tests](https://img.shields.io/badge/tests-Hypothesis-2ea043)](#实证性能与工程严谨性)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 **[`English`](README.md) \| `简体中文`**
@@ -19,9 +19,52 @@
 
 <br>
 
-<img src="assets/terminal-demo.svg" width="800" alt="rulesync 终端演示">
+<img src="assets/terminal-demo.svg" width="780" alt="rulesync 终端演示">
 
 </div>
+
+---
+
+## 30 秒快速上手
+
+需要 Python 3.10+ 和 Git。安装本项目源码（仅依赖 PyYAML）：
+
+```bash
+git clone https://github.com/llwwx/rulesync.git
+cd rulesync
+python -m pip install .
+cd ..
+```
+
+从全新目录开始，避免误修改已有规则：
+
+```bash
+mkdir rulesync-demo
+cd rulesync-demo
+rulesync init
+rulesync sync
+rulesync check --diff
+```
+
+实测初始模板创建四个启用目标，最后输出：
+
+```text
+All 4 target(s) are in sync.
+```
+
+日常只编辑 `.rulesync/rules.md`，然后运行 `rulesync sync`。当生成文件被人工修改，`rulesync check --diff` 通过退出码 1 和逐行差异定位漂移。
+
+### 接管现有项目的规则
+
+先确认要保留哪份规则，例如 `CLAUDE.md`。以下命令先导入，再查看将发生的操作：
+
+```bash
+rulesync init --from CLAUDE.md
+rulesync sync --dry-run --force
+```
+
+> [!IMPORTANT]
+> 普通 `rulesync sync` 遇到未受控文件会拒绝整批写入。请先备份已有文件并审阅预览，确认其他目标中的独有规则已合并到源文件，再显式运行 `rulesync sync --force` 完成接管。后续使用不带 `--force` 的日常同步与 `check --diff`。
 
 ---
 
@@ -85,40 +128,6 @@ flowchart LR
 
 ---
 
-## 30 秒快速上手
-
-### 1. 安装
-
-```bash
-# 推荐使用 uv 或 pipx 独立安装 CLI
-uv tool install git+https://github.com/llwwx/rulesync.git
-# 或
-pipx install git+https://github.com/llwwx/rulesync.git
-
-# 本地开发 / 贡献者安装
-git clone https://github.com/llwwx/rulesync.git
-cd rulesync
-uv venv && uv pip install -e ".[dev]"
-```
-
-*（发布至 PyPI 后可直接执行：`uv tool install rulesync` / `pipx install rulesync` / `pip install rulesync`。）*
-
-### 2. 三步完成初始化、同步与校验
-
-```bash
-# 1. 从现有 CLAUDE.md 导入初始化（全新项目可直接运行 `rulesync init` 生成模板）
-rulesync init --from CLAUDE.md
-
-# 2. 首次同步并接管仓库中已有的手写目标文件（后续日常同步直接运行 `rulesync sync`）
-rulesync sync --force
-
-# 3. 校验所有启用目标是否与单一源严格一致（漂移时输出 Unified Diff）
-rulesync check --diff
-```
-
-> [!IMPORTANT]
-> **为什么首次接管需要 `--force`？** 当仓库中已存在无 `rulesync:managed:v1` 标记的手写 `CLAUDE.md` 或 `AGENTS.md` 时，`rulesync sync` 默认触发全或无冲突阻断，防止误覆盖人工编写的规则。**仅需在首次接管时**传入一次 `--force`；此后日常运行 `rulesync sync` 会自动更新受控文件，同时持续保护其他未受控文件、目录与符号链接。
-
 ### 配置文件说明
 
 `.rulesync.yaml` 支持简洁的布尔值简写与完整字典配置混用：
@@ -174,11 +183,16 @@ name: Verify AI Rules
 
 on: [push, pull_request]
 
+permissions:
+  contents: read
+
 jobs:
   rulesync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -202,7 +216,7 @@ repos:
 
 ## 实证性能与工程严谨性
 
-`rulesync` 坚持轻量化与实证验证，所有指标均可通过仓内 `python scripts/bench.py` 与 `pytest -v` 本地复现：
+保留 v0.1.0 的原始性能记录如下，实际指标随 Python 环境与负载变化，可通过 `python scripts/bench.py` 与 `pytest -v` 复验：
 
 | 工程维度 | `v0.1.0` 实测指标 |
 | :--- | :--- |
@@ -210,7 +224,7 @@ repos:
 | **运行时第三方依赖** | **1** 个（仅 `PyYAML`，无 `typer` / `rich` / `pydantic` 重型依赖链；`check` 冷启动导入模块数削减 `61.8%`） |
 | **内存渲染吞吐量** | **> 1,030,000 次目标渲染/秒**（约 `147,600` 套全量 7 目标渲染/秒，内置零状态机开销的单行 YAML Frontmatter 序列化器） |
 | **一致态磁盘校验** | 单遍 `os.lstat`（含父目录安全前缀缓存）+ `memcmp` 字节相等快速短路 |
-| **自动化验证矩阵** | **67** 项单元测试、CLI 端到端测试与 **Hypothesis** 属性测试（每条属性至少 `200` 组随机生成样本） |
+| **自动化验证矩阵** | 原始基准含 **67** 项单元/CLI/Hypothesis 属性测试；最近本地回归复验 **71 项通过** |
 
 <details>
 <summary><b>经 Hypothesis 属性测试验证的 6 大形式化不变量（点击展开）</b></summary>
@@ -247,6 +261,24 @@ ADAPTER_REGISTRY: dict[str, TargetSpec] = {
 若目标工具要求首行 YAML Frontmatter，在 `TargetSpec` 中传入 `frontmatter=True` 即可（详见 `src/rulesync/adapters.py` 中的 `serialize_cursor_frontmatter`）。
 
 ---
+
+## 常见问题、能力边界与贡献
+
+- **UNMANAGED / CONFLICT：**先按接管流程执行 dry-run，不要直接强制覆盖来消除报错。
+- **DRIFT：**修改单一源文件再同步，使用 `rulesync check --diff` 定位生成文件、规则源或配置差异。
+- **YAML 或路径无效：**检查重复键、重叠目标路径和非普通文件，配置文件所在目录始终为工作区根目录。
+- **能力边界：**校验确定性字节一致性及文件布局，不判断规则语义、不保证智能体服从规则，也不保证多个文件在 I/O 故障下形成事务级原子操作。受控摘要用于标记内容，而非密码学签名。
+
+贡献者可运行：
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -v
+rulesync check --diff
+python scripts/bench.py
+```
+
+请阅读[仓库规则](AGENTS.md)，并为修复提供最小配置和回归用例。
 
 ## 开源许可
 
