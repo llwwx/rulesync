@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-import hashlib
 from pathlib import Path
-import re
 from typing import Any
+
 import yaml
 
 from rulesync import ConfigError
@@ -207,16 +208,17 @@ def validate_cursor_options(options: dict[str, Any]) -> None:
             raise ConfigError("Invalid option 'description' for target 'cursor': must be a string.")
     if "globs" in options:
         globs = options["globs"]
-        valid = globs is None or (
-            isinstance(globs, str) and not _SURROGATE_RE.search(globs)
-        ) or (
-            isinstance(globs, list)
-            and all(isinstance(g, str) and not _SURROGATE_RE.search(g) for g in globs)
+        valid = (
+            globs is None
+            or (isinstance(globs, str) and not _SURROGATE_RE.search(globs))
+            or (
+                isinstance(globs, list)
+                and all(isinstance(g, str) and not _SURROGATE_RE.search(g) for g in globs)
+            )
         )
         if not valid:
             raise ConfigError(
-                "Invalid option 'globs' for target 'cursor': "
-                "must be null, a string, or a list of strings."
+                "Invalid option 'globs' for target 'cursor': must be null, a string, or a list of strings."
             )
     if "always_apply" in options and not isinstance(options["always_apply"], bool):
         raise ConfigError("Invalid option 'always_apply' for target 'cursor': must be a boolean.")
@@ -264,7 +266,11 @@ class TargetSpec:
         return f"{prefix}{header}{tail}"
 
     def parse_managed_header(self, raw_text: str) -> ManagedHeader | None:
-        return parse_after_frontmatter_header(raw_text) if self.frontmatter else parse_first_line_header(raw_text)
+        return (
+            parse_after_frontmatter_header(raw_text)
+            if self.frontmatter
+            else parse_first_line_header(raw_text)
+        )
 
 
 ADAPTER_REGISTRY: dict[str, TargetSpec] = {
@@ -284,7 +290,9 @@ ADAPTER_REGISTRY: dict[str, TargetSpec] = {
 def get_adapter(name: str) -> TargetSpec:
     spec = ADAPTER_REGISTRY.get(name)
     if spec is None:
-        raise ConfigError(f"Unknown target adapter '{name}'. Available adapters: {', '.join(ADAPTER_REGISTRY)}.")
+        raise ConfigError(
+            f"Unknown target adapter '{name}'. Available adapters: {', '.join(ADAPTER_REGISTRY)}."
+        )
     return spec
 
 

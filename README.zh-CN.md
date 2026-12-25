@@ -1,31 +1,26 @@
 <div align="center">
 
-# rulesync
+<img src="assets/banner.zh-CN.svg" width="960" alt="rulesync · 一份规则，四个默认目标">
 
-**一份 Markdown 规则源，同步七种工具目标，CI 自动发现规则漂移。**
+**从一份 Markdown 生成各工具的指令文件，在 CI 中发现偏差。**
 
-基于单一事实来源（Single Source of Truth），确定性生成并校验 `CLAUDE.md`、`AGENTS.md`、Cursor `.mdc`、GitHub Copilot、Gemini 与 Windsurf 规则文件。
+<img src="assets/badges.zh-CN.svg" height="22" alt="rulesync 0.1.0 · Python · PyYAML · Ruff">
 
-[![CI](https://github.com/llwwx/rulesync/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/rulesync/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4c566a)](#支持的-ai-编程工具)
-[![Dependencies](https://img.shields.io/badge/dependencies-PyYAML%20only-009688)](#实证性能与工程严谨性)
-[![Property tests](https://img.shields.io/badge/tests-Hypothesis-2ea043)](#实证性能与工程严谨性)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[English](README.md) · **简体中文** · [CI](https://github.com/llwwx/rulesync/actions/workflows/ci.yml) · [许可](LICENSE)
 
-**[`English`](README.md) \| `简体中文`**
-
-[核心特性](#核心特性) • [支持工具](#支持的-ai-编程工具) • [快速上手](#30-秒快速上手) • [配置说明](#配置文件说明) • [CI 与 pre-commit](#ci-与-pre-commit-集成) • [性能与严谨性](#实证性能与工程严谨性)
-
-<br>
-
-<img src="assets/terminal-demo.svg" width="780" alt="rulesync 终端演示">
+[为什么需要 rulesync？](#为什么需要-rulesync) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
 
 </div>
 
----
+## 为什么需要 rulesync？
 
-## 30 秒快速上手
+一个编辑器收到了新测试规则，另一个仍使用旧指令，直接手改 `AGENTS.md` 还可能在重新生成时丢失。把公共规则放在可审阅的源文件里，按目标工具生成，再逐字节检查。
+
+<p align="center">
+  <img src="assets/concept.zh-CN.svg" width="960" alt="即使源规则没变，手改目标文件仍会被发现">
+</p>
+
+## 快速上手
 
 需要 Python 3.10+ 和 Git。安装本项目源码（仅依赖 PyYAML）：
 
@@ -67,6 +62,52 @@ rulesync sync --dry-run --force
 > 普通 `rulesync sync` 遇到未受控文件会拒绝整批写入。请先备份已有文件并审阅预览，确认其他目标中的独有规则已合并到源文件，再显式运行 `rulesync sync --force` 完成接管。后续使用不带 `--force` 的日常同步与 `check --diff`。
 
 ---
+
+<p align="center">
+  <img src="assets/demo.zh-CN.svg" width="960" alt="默认模板 · 仅修改一个目标">
+</p>
+
+第二次检查前，在临时工作区生成的 `AGENTS.md` 末尾追加了 `Local edit`。实际项目中先用 `rulesync check --diff` 决定保留哪些内容。
+
+## 解读结果
+
+配置文件所在目录就是项目根目录。适配器分别生成头部和正文，检查时只读现存文件。下面在临时目录运行，不会替换当前项目的工具配置。
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from rulesync.engine import run_check, run_init, run_sync
+
+with TemporaryDirectory() as folder:
+    config = Path(folder) / ".rulesync.yaml"
+    run_init(config)
+    run_sync(config)
+    report = run_check(config)
+    assert report.ok and len(report.items) == 4
+```
+
+安装后可将这条命令加入 CI，检查示例是否通过。
+
+```bash
+rulesync check --diff
+```
+
+## 输入、输出与退出码
+
+| 项目 | 约束 |
+| --- | --- |
+| `--config` | 选择 YAML 配置文件。输出路径相对于配置文件所在目录解析。 |
+| `sync --dry-run` | 预览写入计划。覆盖现存文件之前先审查冲突。 |
+| `check --diff` | 比较预期与实际字节，包括换行符。检查不会写入文件。 |
+
+`0` 已同步 · `1` 文件偏差、冲突或缺少目标 · `2` 配置或用法有误。
+
+手动修改后，用 JSON 表示的 `CheckReport` 部分属性。命令行输出文本。
+
+```json
+{"ok": false, "issue_count": 1}
+```
 
 ## 痛点与架构原理
 
@@ -190,10 +231,10 @@ jobs:
   rulesync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
       - run: pip install git+https://github.com/llwwx/rulesync.git
@@ -237,7 +278,7 @@ repos:
 | **2. 受控头无损双射与位置锚定** | 含 `\|`、`-->`、`%` 或特殊 Unicode 空白的源路径可无损编解码往返；非锚定位置（正文任意行）出现的合法受控头绝不会在 `sync` 或 `clean` 中触发误判。 |
 | **3. 任意 Unicode `.mdc` 往返等价** | 任意合法 UTF-8 的 `description` / `globs`（含冒号、引号、换行、`---`、YAML 关键字、Emoji 及控制字符 `\x00`–`\x1f`、`\x85`、`\u2028`、`\u2029`）均序列化为单物理行，经 `yaml.safe_load` 解析后与输入字典 100% 等价。 |
 | **4. 工作区全路径 `os.lstat` 封闭** | `config`、`source`、`--from` 与所有 `target.output` 词法上严格封闭于 `project_root` 内且两两无碰撞，并逐级通过 `os.lstat` 阻断符号链接/重解析点越界逃逸。 |
-| **5. Unified Diff 字面量与缩进零损** | `--diff` 完整保留 `- item` 无序列表上下文行的前导空格前缀（绝不退化为删除行），并原样输出 `[bold]x[/bold]`、`[/]`、`[link](url)`、`\[TODO]` 等方括号字面量。 |
+| **5. Unified Diff 字面量与缩进零损** | `--diff` 完整保留 `- item` 无序列表上下文行的前导空格前缀（绝不退化为删除行），并原样输出 `[bold]x[/bold]`、`[/]`、`[link](README.md)`、`\[TODO]` 等方括号字面量。 |
 | **6. 全或无预检与崩溃原子落盘** | 多目标批量 `sync` 中只要存在任一冲突即在预检阶段整批中止，工作区字节快照前后 100% 不变；实际落盘采用同目录临时文件 + `os.replace` 原子替换。 |
 
 </details>
@@ -279,6 +320,19 @@ python scripts/bench.py
 ```
 
 请阅读[仓库规则](AGENTS.md)，并为修复提供最小配置和回归用例。
+
+## 发布前验证
+
+在独立环境中，从干净的仓库根目录运行。完整平台组合见 [CI 配置](.github/workflows/ci.yml)。
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m pytest -v
+python -m build
+python tools/check_release.py dist
+```
 
 ## 开源许可
 

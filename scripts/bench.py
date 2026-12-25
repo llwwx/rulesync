@@ -8,7 +8,6 @@ import glob
 import importlib.metadata as importlib_metadata
 import io
 import json
-from pathlib import Path
 import re
 import shutil
 import statistics
@@ -17,6 +16,7 @@ import sys
 import tempfile
 import time
 import tokenize
+from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -253,7 +253,11 @@ def measure_cold_start(runs: int = 30) -> dict[str, Any]:
         # Measure both installed console_script binary AND direct python -c entrypoint
         ver_exe = _time_subprocesses([str(rulesync_bin), "--version"], cwd=tmp_dir, runs=runs)
         ver_py = _time_subprocesses(
-            [sys.executable, "-c", "import sys; sys.argv=['rulesync','--version']; from rulesync.cli import main; main()"],
+            [
+                sys.executable,
+                "-c",
+                "import sys; sys.argv=['rulesync','--version']; from rulesync.cli import main; main()",
+            ],
             cwd=tmp_dir,
             runs=runs,
         )
@@ -261,7 +265,11 @@ def measure_cold_start(runs: int = 30) -> dict[str, Any]:
 
         chk_exe = _time_subprocesses([str(rulesync_bin), "check", "--no-color"], cwd=tmp_dir, runs=runs)
         chk_py = _time_subprocesses(
-            [sys.executable, "-c", "import sys; sys.argv=['rulesync','check','--no-color']; from rulesync.cli import main; main()"],
+            [
+                sys.executable,
+                "-c",
+                "import sys; sys.argv=['rulesync','check','--no-color']; from rulesync.cli import main; main()",
+            ],
             cwd=tmp_dir,
             runs=runs,
         )

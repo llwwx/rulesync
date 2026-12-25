@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import io
 import os
-from pathlib import Path
 import shutil
 import tempfile
+from pathlib import Path
 from typing import Any
 
-from hypothesis import HealthCheck, given, settings, strategies as st
 import pytest
 import yaml
+from hypothesis import HealthCheck, given, settings
+from hypothesis import strategies as st
 
 from rulesync import ConfigError, ExitCode
 from rulesync.adapters import (
@@ -95,7 +96,9 @@ _SAFE_FIRST_LINE = st.text(
 @given(
     first_line=_SAFE_FIRST_LINE,
     body_lines=st.lists(
-        st.text(alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\r\n"), max_size=40),
+        st.text(
+            alphabet=st.characters(blacklist_categories=("Cs",), blacklist_characters="\r\n"), max_size=40
+        ),
         min_size=1,
         max_size=8,
     ),
@@ -117,7 +120,7 @@ def test_prop_02_anchored_managed_header_never_matches_body_injections(
         lines.insert(pos, valid_marker)
 
     if use_frontmatter:
-        doc = "---\ndescription: \"Handwritten\"\nalwaysApply: true\n---\n" + "\n".join(lines) + "\n"
+        doc = '---\ndescription: "Handwritten"\nalwaysApply: true\n---\n' + "\n".join(lines) + "\n"
         spec = get_adapter("cursor")
     else:
         doc = "\n".join(lines) + "\n"
@@ -221,9 +224,7 @@ _EVIL_PATHS = st.one_of(
 
 @given(evil_path=_EVIL_PATHS, test_source=st.booleans())
 @_PROP_SETTINGS
-def test_prop_04a_path_traversal_and_control_chars_always_rejected(
-    evil_path: str, test_source: bool
-) -> None:
+def test_prop_04a_path_traversal_and_control_chars_always_rejected(evil_path: str, test_source: bool) -> None:
     tmp = Path(tempfile.mkdtemp(prefix="prop04a_"))
     try:
         payload = (
@@ -561,7 +562,9 @@ def test_counterexample_a3_source_file_and_parent_symlink_blocked_with_exit_2(
 
     monkeypatch.setattr(Path, "is_symlink", _mock_leaf_src_symlink)
     for engine_fn in (run_sync, run_check):
-        with pytest.raises(ConfigError, match="Unsafe source path '.rulesync/rules.md': target path is a symbolic link") as exc_info:
+        with pytest.raises(
+            ConfigError, match="Unsafe source path '.rulesync/rules.md': target path is a symbolic link"
+        ) as exc_info:
             engine_fn(cfg_file)
         assert exc_info.value.exit_code == ExitCode.CONFIG_ERROR
 
@@ -573,7 +576,10 @@ def test_counterexample_a3_source_file_and_parent_symlink_blocked_with_exit_2(
 
     monkeypatch.setattr(Path, "is_symlink", _mock_dir_src_symlink)
     for engine_fn in (run_sync, run_check):
-        with pytest.raises(ConfigError, match="Unsafe source path '.rulesync/rules.md': parent path '.rulesync' is a symbolic link") as exc_info:
+        with pytest.raises(
+            ConfigError,
+            match="Unsafe source path '.rulesync/rules.md': parent path '.rulesync' is a symbolic link",
+        ) as exc_info:
             engine_fn(cfg_file)
         assert exc_info.value.exit_code == ExitCode.CONFIG_ERROR
 
@@ -594,11 +600,7 @@ def test_counterexample_e_and_f_surrogates_and_duplicate_yaml_keys_rejected(
 
     dup_cfg = tmp_project / ".rulesync.yaml"
     dup_cfg.write_bytes(
-        b"version: 1\n"
-        b"source: .rulesync/rules.md\n"
-        b"targets:\n"
-        b"  claude: true\n"
-        b"  claude: false\n"
+        b"version: 1\nsource: .rulesync/rules.md\ntargets:\n  claude: true\n  claude: false\n"
     )
     with pytest.raises(ConfigError, match="duplicate key"):
         load_config(dup_cfg)

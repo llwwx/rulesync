@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import os
 import stat
 import time
+from pathlib import Path
 
 import pytest
 
@@ -99,11 +99,7 @@ def test_tc_sync_06_and_rev5_unified_target_flag_semantics(tmp_project: Path) ->
     (tmp_project / ".rulesync" / "rules.md").write_bytes(b"# Rules\n")
     # Declare claude (enabled) and gemini (disabled); omit windsurf completely
     cfg_path.write_bytes(
-        b"version: 1\n"
-        b"source: .rulesync/rules.md\n"
-        b"targets:\n"
-        b"  claude: true\n"
-        b"  gemini: false\n"
+        b"version: 1\nsource: .rulesync/rules.md\ntargets:\n  claude: true\n  gemini: false\n"
     )
 
     # Explicit -t gemini must execute even though enabled: false
@@ -147,9 +143,7 @@ def test_tc_cln_01_and_02_and_rev4_clean_preserves_unmanaged_and_parent_dirs(
     # Create GEMINI.md with a fake marker buried inside body paragraphs (must NOT be deleted!)
     fake_marker = format_managed_header(".rulesync/rules.md", "e" * 64)
     gemini_file = tmp_project / "GEMINI.md"
-    gemini_file.write_bytes(
-        f"# Handwritten Gemini Doc\n\nExample marker:\n{fake_marker}\n".encode("utf-8")
-    )
+    gemini_file.write_bytes(f"# Handwritten Gemini Doc\n\nExample marker:\n{fake_marker}\n".encode("utf-8"))
 
     # Dry-run deletes nothing
     dry = run_clean(cfg_path, dry_run=True)
@@ -313,4 +307,3 @@ def test_write_utf8_lf_umask_permission_preservation_and_temp_cleanup(
     assert target.read_bytes() == b"# Updated\n"
     leftover_tmps = list(tmp_project.glob(".rulesync-tmp-*"))
     assert leftover_tmps == []
-

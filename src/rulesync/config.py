@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import os
-from pathlib import Path
 import stat
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
+
 import yaml
 
 from rulesync import ConfigError
@@ -35,7 +36,10 @@ def _construct_unique_mapping(loader: Any, node: yaml.MappingNode, deep: bool = 
             ) from exc
         if duplicate:
             raise yaml.constructor.ConstructorError(
-                "while constructing a mapping", node.start_mark, f"found duplicate key {key!r}", key_node.start_mark
+                "while constructing a mapping",
+                node.start_mark,
+                f"found duplicate key {key!r}",
+                key_node.start_mark,
             )
         mapping[key] = loader.construct_object(value_node, deep=deep)
     return mapping
@@ -67,7 +71,9 @@ def resolve_within_root(project_root: Path, raw_rel: Any, field_name: str) -> tu
     if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in raw_rel):
         raise ConfigError(f"Configuration field '{field_name}' contains invalid control character.")
     if raw_rel.startswith(("/", "\\")) or (len(raw_rel) >= 2 and raw_rel[0].isalpha() and raw_rel[1] == ":"):
-        raise ConfigError(f"Path '{raw_rel}' in '{field_name}' must be relative to project root '{project_root}'.")
+        raise ConfigError(
+            f"Path '{raw_rel}' in '{field_name}' must be relative to project root '{project_root}'."
+        )
 
     root_str = os.path.abspath(str(project_root))
     cand_str = os.path.abspath(os.path.join(root_str, raw_rel.replace("\\", "/")))
@@ -92,7 +98,9 @@ def _parse_target_entry(project_root: Path, name: str, raw_entry: Any) -> Target
     spec = get_adapter(name)
     entry = {"enabled": raw_entry} if isinstance(raw_entry, bool) else raw_entry
     if not isinstance(entry, dict):
-        raise ConfigError(f"Invalid configuration for target '{name}': expected a boolean or a mapping object.")
+        raise ConfigError(
+            f"Invalid configuration for target '{name}': expected a boolean or a mapping object."
+        )
 
     unknown = set(entry) - _ALLOWED_TARGET_KEYS
     if unknown:
@@ -125,7 +133,9 @@ def load_config(config_path: Path) -> WorkspaceConfig:
     try:
         cfg_st = os.lstat(lexical_str)
     except FileNotFoundError as exc:
-        raise ConfigError(f"Configuration file not found: '{lexical_str}'. Run 'rulesync init' to create one.") from exc
+        raise ConfigError(
+            f"Configuration file not found: '{lexical_str}'. Run 'rulesync init' to create one."
+        ) from exc
     except OSError as exc:
         raise ConfigError(f"Failed to inspect configuration file '{lexical_str}': {exc}") from exc
 
@@ -150,10 +160,14 @@ def load_config(config_path: Path) -> WorkspaceConfig:
         raise ConfigError(f"Invalid YAML syntax in '{resolved_cfg.name}': {exc}") from exc
 
     if not isinstance(data, dict):
-        raise ConfigError(f"Invalid configuration in '{resolved_cfg.name}': top-level YAML must be a mapping.")
+        raise ConfigError(
+            f"Invalid configuration in '{resolved_cfg.name}': top-level YAML must be a mapping."
+        )
     unknown_top = set(data) - _ALLOWED_TOP_KEYS
     if unknown_top:
-        raise ConfigError(f"Unknown top-level field(s) in '{resolved_cfg.name}': {', '.join(sorted(map(str, unknown_top)))}.")
+        raise ConfigError(
+            f"Unknown top-level field(s) in '{resolved_cfg.name}': {', '.join(sorted(map(str, unknown_top)))}."
+        )
     for req in ("version", "source", "targets"):
         if req not in data:
             raise ConfigError(f"Missing required field '{req}' in '{resolved_cfg.name}'.")
@@ -178,16 +192,26 @@ def load_config(config_path: Path) -> WorkspaceConfig:
         assert tcfg.resolved_output is not None
         out_rel, out_key = tcfg.output_rel_posix, _collision_key(tcfg.resolved_output)
         if out_key == src_key or _nested_path_collision(out_key, src_key):
-            raise ConfigError(f"Path collision: target '{raw_name}' output '{out_rel}' collides with source file '{source_rel_posix}'.")
+            raise ConfigError(
+                f"Path collision: target '{raw_name}' output '{out_rel}' collides with source file '{source_rel_posix}'."
+            )
         if out_key == cfg_key or _nested_path_collision(out_key, cfg_key):
-            raise ConfigError(f"Path collision: target '{raw_name}' output '{out_rel}' collides with configuration file '{resolved_cfg.name}'.")
+            raise ConfigError(
+                f"Path collision: target '{raw_name}' output '{out_rel}' collides with configuration file '{resolved_cfg.name}'."
+            )
         if out_key in seen_outputs:
             prev_t, prev_r = seen_outputs[out_key]
-            raise ConfigError(f"Duplicate target output path: targets '{prev_t}' ('{prev_r}') and '{raw_name}' ('{out_rel}') resolve to the same file.")
+            raise ConfigError(
+                f"Duplicate target output path: targets '{prev_t}' ('{prev_r}') and '{raw_name}' ('{out_rel}') resolve to the same file."
+            )
         for old_key, (prev_t, prev_r) in seen_outputs.items():
             if _nested_path_collision(out_key, old_key):
-                raise ConfigError(f"Target output path collision: '{prev_t}' ('{prev_r}') and '{raw_name}' ('{out_rel}') require a file to also be a directory.")
+                raise ConfigError(
+                    f"Target output path collision: '{prev_t}' ('{prev_r}') and '{raw_name}' ('{out_rel}') require a file to also be a directory."
+                )
         seen_outputs[out_key] = (raw_name, out_rel)
         targets[raw_name] = tcfg
 
-    return WorkspaceConfig(SUPPORTED_CONFIG_VERSION, project_root, resolved_cfg, source_rel_posix, source_path, targets)
+    return WorkspaceConfig(
+        SUPPORTED_CONFIG_VERSION, project_root, resolved_cfg, source_rel_posix, source_path, targets
+    )

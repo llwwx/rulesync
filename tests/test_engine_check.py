@@ -145,8 +145,4 @@ def test_check_diff_preserves_markdown_list_context_leading_space_and_brackets(
     assert " - Keep [bold]literal[/bold] tags intact." in diff_lines
     assert " - Reference [link](https://example.com) and [TODO] markers." in diff_lines
     assert "-- Old bullet to remove." in diff_lines
-    assert (
-        "+- New bullet with [bold]literal[/bold] and [link](https://example.com)."
-        in diff_lines
-    )
-
+    assert "+- New bullet with [bold]literal[/bold] and [link](https://example.com)." in diff_lines

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import os
+import stat
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
-import os
 from pathlib import Path
-import stat
 from typing import Generic, TypeVar
 
 from rulesync import ConfigError, ConflictError
@@ -130,7 +130,7 @@ def _default_config_yaml(source_rel_posix: str) -> str:
     return (
         f"# rulesync configuration\nversion: 1\nsource: {dumps(source_rel_posix, ensure_ascii=False)}\n\ntargets:\n"
         "  agents: true\n  claude: true\n  gemini: false\n  copilot: true\n  windsurf: false\n  cursor-legacy: false\n"
-        '  cursor:\n    enabled: true\n    output: .cursor/rules/project.mdc\n    options:\n'
+        "  cursor:\n    enabled: true\n    output: .cursor/rules/project.mdc\n    options:\n"
         '      description: "Project coding standards and rules managed by rulesync"\n      globs:\n      always_apply: true\n'
     )
 
@@ -183,11 +183,17 @@ def _inspect_path(project_root: Path, rel_posix: str, safe_dirs: set[str]) -> tu
         except FileNotFoundError:
             return "MISSING", None
         if is_symlink_stat(cur_str, st):
-            return "UNSAFE", ("target path is a symbolic link" if is_last else f"parent path '{prefix}' is a symbolic link")
+            return "UNSAFE", (
+                "target path is a symbolic link" if is_last else f"parent path '{prefix}' is a symbolic link"
+            )
         if is_last:
             if stat.S_ISDIR(st.st_mode):
                 return "UNSAFE", "target path is a directory"
-            return ("FILE", None) if stat.S_ISREG(st.st_mode) else ("UNSAFE", "target path is not a regular file")
+            return (
+                ("FILE", None)
+                if stat.S_ISREG(st.st_mode)
+                else ("UNSAFE", "target path is not a regular file")
+            )
         if not stat.S_ISDIR(st.st_mode):
             return "UNSAFE", f"parent path '{prefix}' is an existing non-directory file"
         safe_dirs.add(prefix)
@@ -201,7 +207,11 @@ def select_targets(
     include_disabled_by_default: bool = False,
 ) -> list[TargetConfig]:
     if not requested:
-        return list(cfg.targets.values()) if include_disabled_by_default else [t for t in cfg.targets.values() if t.enabled]
+        return (
+            list(cfg.targets.values())
+            if include_disabled_by_default
+            else [t for t in cfg.targets.values() if t.enabled]
+        )
 
     names: list[str] = []
     for raw in requested:
@@ -215,7 +225,9 @@ def select_targets(
     selected: list[TargetConfig] = []
     for name in names:
         if name not in ADAPTER_REGISTRY:
-            raise ConfigError(f"Unknown target '{name}'. Available adapters: {', '.join(list_adapter_names())}.")
+            raise ConfigError(
+                f"Unknown target '{name}'. Available adapters: {', '.join(list_adapter_names())}."
+            )
         if name not in cfg.targets:
             raise ConfigError(f"Target '{name}' is not declared under 'targets' in '{cfg.config_path.name}'.")
         selected.append(cfg.targets[name])
@@ -223,11 +235,15 @@ def select_targets(
 
 
 def load_canonical_ruleset(cfg: WorkspaceConfig, *, safe_dirs: set[str] | None = None) -> CanonicalRuleSet:
-    kind, reason = _inspect_path(cfg.project_root, cfg.source_rel_posix, safe_dirs if safe_dirs is not None else set())
+    kind, reason = _inspect_path(
+        cfg.project_root, cfg.source_rel_posix, safe_dirs if safe_dirs is not None else set()
+    )
     if kind == "UNSAFE":
         raise ConfigError(f"Unsafe source path '{cfg.source_rel_posix}': {reason}.")
     if kind == "MISSING":
-        raise ConfigError(f"Source rules file not found: '{cfg.source_rel_posix}' (resolved: '{cfg.source_path}').")
+        raise ConfigError(
+            f"Source rules file not found: '{cfg.source_rel_posix}' (resolved: '{cfg.source_path}')."
+        )
     body = normalize_text(decode_utf8_bytes(_read_file_bytes(str(cfg.source_path)), cfg.source_rel_posix))
     return CanonicalRuleSet((cfg.source_rel_posix,), body, sha256_text(body))
 
@@ -247,11 +263,15 @@ def run_init(
 
     if cfg_st is not None:
         if is_symlink_stat(lexical_cfg, cfg_st):
-            raise ConflictError(f"Configuration path '{config_path}' is a symbolic link; refusing to overwrite.")
+            raise ConflictError(
+                f"Configuration path '{config_path}' is a symbolic link; refusing to overwrite."
+            )
         if stat.S_ISDIR(cfg_st.st_mode):
             raise ConflictError(f"Configuration path '{config_path}' is a directory; refusing to overwrite.")
         if not stat.S_ISREG(cfg_st.st_mode):
-            raise ConflictError(f"Configuration path '{config_path}' is not a regular file; refusing to overwrite.")
+            raise ConflictError(
+                f"Configuration path '{config_path}' is not a regular file; refusing to overwrite."
+            )
     if not lexical_cfg.parent.exists():
         raise ConfigError(f"Parent directory does not exist: '{lexical_cfg.parent}'.")
 
@@ -259,7 +279,9 @@ def run_init(
     resolved_cfg = project_root / lexical_cfg.name
     source_path, source_rel_posix = resolve_within_root(project_root, source_rel, "--source")
     if os.path.normcase(str(source_path)) == os.path.normcase(str(resolved_cfg)):
-        raise ConfigError(f"Source rules path '{source_rel_posix}' cannot be the same as '{resolved_cfg.name}'.")
+        raise ConfigError(
+            f"Source rules path '{source_rel_posix}' cannot be the same as '{resolved_cfg.name}'."
+        )
 
     safe_dirs: set[str] = set()
     src_kind, src_reason = _inspect_path(project_root, source_rel_posix, safe_dirs)
@@ -302,7 +324,9 @@ def run_init(
 def _target_loc(project_root: Path, tcfg: TargetConfig) -> tuple[Path, str]:
     if tcfg.resolved_output is not None:
         return tcfg.resolved_output, tcfg.output_rel_posix
-    return resolve_within_root(project_root, get_adapter(tcfg.name).effective_output_rel(tcfg), f"targets.{tcfg.name}.output")
+    return resolve_within_root(
+        project_root, get_adapter(tcfg.name).effective_output_rel(tcfg), f"targets.{tcfg.name}.output"
+    )
 
 
 def run_sync(
@@ -326,7 +350,16 @@ def run_sync(
 
         if kind == "UNSAFE":
             has_conflict = True
-            plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.CONFLICT, f"{reason}; refusing to overwrite"))
+            plans.append(
+                (
+                    tcfg.name,
+                    rel_posix,
+                    out_path,
+                    rendered,
+                    SyncStatus.CONFLICT,
+                    f"{reason}; refusing to overwrite",
+                )
+            )
         elif kind == "MISSING":
             plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.CREATED, ""))
         else:
@@ -338,7 +371,16 @@ def run_sync(
                 if decoded is not None and spec.parse_managed_header(decoded) is not None:
                     plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.UPDATED, ""))
                 elif force:
-                    plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.OVERWRITTEN, "adopted unmanaged file (--force)"))
+                    plans.append(
+                        (
+                            tcfg.name,
+                            rel_posix,
+                            out_path,
+                            rendered,
+                            SyncStatus.OVERWRITTEN,
+                            "adopted unmanaged file (--force)",
+                        )
+                    )
                 else:
                     has_conflict = True
                     msg = f"unmanaged file exists; use 'rulesync sync --force' to adopt or 'rulesync init --from {rel_posix}' to import"
@@ -346,13 +388,19 @@ def run_sync(
 
     if has_conflict:
         items = tuple(
-            TargetItem(n, r, SyncStatus.CONFLICT if st == SyncStatus.CONFLICT else _DRY_STATUS_MAP[st],
-                       d if st == SyncStatus.CONFLICT else "aborted due to conflict in another target")
+            TargetItem(
+                n,
+                r,
+                SyncStatus.CONFLICT if st == SyncStatus.CONFLICT else _DRY_STATUS_MAP[st],
+                d if st == SyncStatus.CONFLICT else "aborted due to conflict in another target",
+            )
             for n, r, _, _, st, d in plans
         )
         return SyncReport(items, dry_run, blocked=True)
     if dry_run:
-        return SyncReport(tuple(TargetItem(n, r, _DRY_STATUS_MAP[st], d) for n, r, _, _, st, d in plans), True, False)
+        return SyncReport(
+            tuple(TargetItem(n, r, _DRY_STATUS_MAP[st], d) for n, r, _, _, st, d in plans), True, False
+        )
 
     applied: list[TargetItem[SyncStatus]] = []
     for n, r, out_path, rendered, st, d in plans:
@@ -373,14 +421,24 @@ def _format_drift_diff(rel_posix: str, expected_bytes: bytes, actual_bytes: byte
     expected_text, actual_text = expected_bytes.decode("utf-8"), actual_bytes.decode("utf-8-sig")
     stripped = actual_bytes.removeprefix(b"\xef\xbb\xbf")
     if stripped.replace(b"\r\n", b"\n").replace(b"\r", b"\n") == expected_bytes:
-        notes = [lbl for cond, lbl in ((actual_bytes.startswith(b"\xef\xbb\xbf"), "UTF-8 BOM present"), (b"\r" in actual_bytes, "CRLF/CR line endings present")) if cond]
+        notes = [
+            lbl
+            for cond, lbl in (
+                (actual_bytes.startswith(b"\xef\xbb\xbf"), "UTF-8 BOM present"),
+                (b"\r" in actual_bytes, "CRLF/CR line endings present"),
+            )
+            if cond
+        ]
         return f"--- expected/{rel_posix} (UTF-8 LF)\n+++ actual/{rel_posix} ({', '.join(notes)})"
 
     diff_lines = [
         line.rstrip("\r\n")
         for line in difflib.unified_diff(
-            _split_lf_lines(expected_text), _split_lf_lines(actual_text),
-            fromfile=f"expected/{rel_posix}", tofile=f"actual/{rel_posix}", lineterm="",
+            _split_lf_lines(expected_text),
+            _split_lf_lines(actual_text),
+            fromfile=f"expected/{rel_posix}",
+            tofile=f"actual/{rel_posix}",
+            lineterm="",
         )
     ]
     actual_lf = actual_text.replace("\r\n", "\n").replace("\r", "\n")
@@ -406,7 +464,14 @@ def run_check(
             results.append(TargetItem(tcfg.name, rel_posix, CheckStatus.CONFLICT, str(reason)))
             continue
         if kind == "MISSING":
-            results.append(TargetItem(tcfg.name, rel_posix, CheckStatus.MISSING, "target file does not exist; run 'rulesync sync'"))
+            results.append(
+                TargetItem(
+                    tcfg.name,
+                    rel_posix,
+                    CheckStatus.MISSING,
+                    "target file does not exist; run 'rulesync sync'",
+                )
+            )
             continue
 
         expected_bytes = spec.render(ruleset, tcfg).encode("utf-8")
@@ -418,13 +483,27 @@ def run_check(
         decoded = try_decode_utf8(actual_bytes)
         header = spec.parse_managed_header(decoded) if decoded is not None else None
         if decoded is None:
-            results.append(TargetItem(tcfg.name, rel_posix, CheckStatus.UNMANAGED, "non-UTF-8 file without managed header"))
+            results.append(
+                TargetItem(
+                    tcfg.name, rel_posix, CheckStatus.UNMANAGED, "non-UTF-8 file without managed header"
+                )
+            )
             continue
         if header is None:
-            results.append(TargetItem(tcfg.name, rel_posix, CheckStatus.UNMANAGED, "handwritten file exists; use 'rulesync sync --force' to adopt"))
+            results.append(
+                TargetItem(
+                    tcfg.name,
+                    rel_posix,
+                    CheckStatus.UNMANAGED,
+                    "handwritten file exists; use 'rulesync sync --force' to adopt",
+                )
+            )
             continue
 
-        if actual_bytes.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n").replace(b"\r", b"\n") == expected_bytes:
+        if (
+            actual_bytes.removeprefix(b"\xef\xbb\xbf").replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            == expected_bytes
+        ):
             msg = "CRLF line endings or UTF-8 BOM detected (expected pure UTF-8 LF)"
         elif header.source_sha256 != ruleset.source_sha256:
             msg = "source updated; run 'rulesync sync'"
@@ -455,7 +534,9 @@ def run_clean(
         else:
             decoded = try_decode_utf8(out_path.read_bytes())
             if decoded is None or spec.parse_managed_header(decoded) is None:
-                results.append(TargetItem(tcfg.name, rel_posix, CleanStatus.SKIPPED, "unmanaged file; kept safe"))
+                results.append(
+                    TargetItem(tcfg.name, rel_posix, CleanStatus.SKIPPED, "unmanaged file; kept safe")
+                )
             elif dry_run:
                 results.append(TargetItem(tcfg.name, rel_posix, CleanStatus.WOULD_REMOVE))
             else:

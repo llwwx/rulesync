@@ -119,7 +119,10 @@ def test_tc_adp_02_and_rev2_cursor_mdc_frontmatter_and_empty_globs_scalar() -> N
         ({"description": None}, "'description' for target 'cursor': must be a string"),
         ({"globs": 123}, "'globs' for target 'cursor': must be null, a string, or a list of strings"),
         ({"globs": True}, "'globs' for target 'cursor': must be null, a string, or a list of strings"),
-        ({"globs": ["ok/*.py", 42]}, "'globs' for target 'cursor': must be null, a string, or a list of strings"),
+        (
+            {"globs": ["ok/*.py", 42]},
+            "'globs' for target 'cursor': must be null, a string, or a list of strings",
+        ),
         ({"always_apply": "yes"}, "'always_apply' for target 'cursor': must be a boolean"),
         ({"always_apply": 1}, "'always_apply' for target 'cursor': must be a boolean"),
         ({"always_apply": None}, "'always_apply' for target 'cursor': must be a boolean"),

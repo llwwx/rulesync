@@ -32,12 +32,7 @@ def test_tc_hash_01_newline_and_bom_normalization_consistency() -> None:
 
     assert norm_lf == "# Rules\n\n- Item 1\n- Item 2\n"
     assert norm_lf == norm_crlf == norm_cr == norm_bom
-    assert (
-        sha256_text(norm_lf)
-        == sha256_text(norm_crlf)
-        == sha256_text(norm_cr)
-        == sha256_text(norm_bom)
-    )
+    assert sha256_text(norm_lf) == sha256_text(norm_crlf) == sha256_text(norm_cr) == sha256_text(norm_bom)
 
 
 def test_tc_hash_02_windows_backslash_path_normalized_to_posix() -> None:
@@ -77,15 +72,7 @@ def test_tc_mark_02_frontmatter_anchored_marker_and_malformed_frontmatter() -> N
     digest = "c" * 64
     marker = format_managed_header(".rulesync/rules.md", digest)
 
-    valid_mdc = (
-        "---\n"
-        "description: Demo\n"
-        "globs:\n"
-        "alwaysApply: true\n"
-        "---\n"
-        f"{marker}\n\n"
-        "# Body\n"
-    )
+    valid_mdc = f"---\ndescription: Demo\nglobs:\nalwaysApply: true\n---\n{marker}\n\n# Body\n"
     parsed = parse_after_frontmatter_header(valid_mdc)
     assert parsed is not None
     assert parsed.source_sha256 == digest
@@ -96,12 +83,7 @@ def test_tc_mark_02_frontmatter_anchored_marker_and_malformed_frontmatter() -> N
 
     # Handwritten .mdc mentioning a marker later in the body must return None
     handwritten_mdc = (
-        "---\n"
-        "description: Handwritten rule\n"
-        "alwaysApply: true\n"
-        "---\n"
-        "# Handwritten Title\n\n"
-        f"{marker}\n"
+        f"---\ndescription: Handwritten rule\nalwaysApply: true\n---\n# Handwritten Title\n\n{marker}\n"
     )
     assert parse_after_frontmatter_header(handwritten_mdc) is None
 

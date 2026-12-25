@@ -17,9 +17,7 @@ def assert_pure_utf8_lf(path: Path) -> str:
     return raw.decode("utf-8")
 
 
-def try_create_symlink(
-    link_path: Path, target_path: Path, *, target_is_directory: bool = False
-) -> bool:
+def try_create_symlink(link_path: Path, target_path: Path, *, target_is_directory: bool = False) -> bool:
     """
     Attempt to create an OS symbolic link.
     Returns False only if the current OS user lacks symlink privileges (e.g. Windows WinError 1314).

@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import io
 from collections.abc import Sequence
 from dataclasses import dataclass
-import io
 from pathlib import Path
 
 import pytest
@@ -137,9 +137,7 @@ def test_cli_exit_code_2_on_config_and_target_errors(
     assert invoke_cli(["clean", "--no-color"]).exit_code == 2
 
     (tmp_project / "CLAUDE.md").write_bytes(b"# Rules\n")
-    (tmp_project / ".rulesync.yaml").write_bytes(
-        b"version: 1\nsource: CLAUDE.md\ntargets:\n  claude: true\n"
-    )
+    (tmp_project / ".rulesync.yaml").write_bytes(b"version: 1\nsource: CLAUDE.md\ntargets:\n  claude: true\n")
     res_collision = invoke_cli(["sync", "--no-color"])
     assert res_collision.exit_code == 2
     assert "collides with source file" in res_collision.output

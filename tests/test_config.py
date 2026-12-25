@@ -57,14 +57,15 @@ targets:
         ("version: true\nsource: a.md\ntargets:\n  claude: true\n", "Unsupported configuration 'version'"),
         ("version: 1\nsource: a.md\ntargets: [claude]\n", "must be a non-empty mapping"),
         ("version: 1\nsource: a.md\ntargets: {}\n", "must be a non-empty mapping"),
-        ("version: 1\nsource: a.md\ntargets:\n  unknown_tool: true\n", "Unknown target adapter 'unknown_tool'"),
+        (
+            "version: 1\nsource: a.md\ntargets:\n  unknown_tool: true\n",
+            "Unknown target adapter 'unknown_tool'",
+        ),
         ("version: 1\nsource: a.md\nextra: 1\ntargets:\n  claude: true\n", "Unknown top-level field"),
         ("version: 1\n:\nbad_yaml: [\n", "Invalid YAML syntax"),
     ],
 )
-def test_tc_cfg_02_invalid_schema_and_syntax(
-    tmp_project: Path, bad_yaml: str, expected_pattern: str
-) -> None:
+def test_tc_cfg_02_invalid_schema_and_syntax(tmp_project: Path, bad_yaml: str, expected_pattern: str) -> None:
     """TC-CFG-02: Invalid versions, malformed YAML, and unknown adapters raise ConfigError."""
     cfg_path = _write_cfg(tmp_project, bad_yaml)
     with pytest.raises(ConfigError, match=expected_pattern):

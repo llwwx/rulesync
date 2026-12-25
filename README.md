@@ -1,31 +1,26 @@
 <div align="center">
 
-# rulesync
+<img src="assets/banner.svg" width="960" alt="rulesync · One rule source for four default targets">
 
-**One Markdown source. Seven coding-tool targets. Detect rule drift in CI.**
+**Generate tool-specific instruction files from one Markdown source and detect drift in CI.**
 
-Deterministically generate and verify `CLAUDE.md`, `AGENTS.md`, Cursor `.mdc`, GitHub Copilot, Gemini, and Windsurf rule files from a Single Source of Truth.
+<img src="assets/badges.svg" height="22" alt="rulesync 0.1.0 · Python · PyYAML · Ruff">
 
-[![CI](https://github.com/llwwx/rulesync/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/rulesync/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/downloads/)
-[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-4c566a)](#supported-ai-tools)
-[![Dependencies](https://img.shields.io/badge/dependencies-PyYAML%20only-009688)](#performance--engineering-rigor)
-[![Property tests](https://img.shields.io/badge/tests-Hypothesis-2ea043)](#performance--engineering-rigor)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+**English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/rulesync/actions/workflows/ci.yml) · [License](LICENSE)
 
-**`English` \| [`简体中文`](README.zh-CN.md)**
-
-[Why rulesync](#key-highlights) • [Supported Tools](#supported-ai-tools) • [Quick Start](#quick-start) • [Configuration](#configuration) • [CI & pre-commit](#ci--pre-commit-integration) • [Benchmarks & Rigor](#performance--engineering-rigor)
-
-<br>
-
-<img src="assets/terminal-demo.svg" width="780" alt="rulesync terminal demo">
+[Why rulesync?](#why-rulesync) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
 
 </div>
 
----
+## Why rulesync?
 
-## Quick Start
+One editor gets a new testing rule, another keeps stale instructions, and a manual change to `AGENTS.md` vanishes on regeneration. Keep shared rules in a reviewed file, render each adapter separately and compare the bytes before syncing.
+
+<p align="center">
+  <img src="assets/concept.svg" width="960" alt="A local edit shows up even when the source is unchanged">
+</p>
+
+## Quick start
 
 Requires Python 3.10+ and Git. Install this repository directly (PyYAML is the sole runtime dependency):
 
@@ -67,6 +62,52 @@ rulesync sync --dry-run --force
 > A normal `rulesync sync` aborts before writing when unmanaged targets conflict. Back up existing files, review the preview, and merge unique target-specific rules into the canonical source. Only then run `rulesync sync --force` explicitly to adopt the files. Routine syncs and `check --diff` need no `--force`.
 
 ---
+
+<p align="center">
+  <img src="assets/demo.svg" width="960" alt="Default template · one edited target">
+</p>
+
+The second check runs after appending `Local edit` to the generated `AGENTS.md` in a disposable workspace. Run `rulesync check --diff` before deciding which text to keep.
+
+## Reading the result
+
+The config directory defines the project root. Each adapter renders its own header and body. The checker reads existing files without rewriting them. The Python example starts in a fresh directory, so it cannot replace your current tool settings.
+
+```python
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from rulesync.engine import run_check, run_init, run_sync
+
+with TemporaryDirectory() as folder:
+    config = Path(folder) / ".rulesync.yaml"
+    run_init(config)
+    run_sync(config)
+    report = run_check(config)
+    assert report.ok and len(report.items) == 4
+```
+
+After installing the package, this command can gate a CI job.
+
+```bash
+rulesync check --diff
+```
+
+## Input, output and exit codes
+
+| Item | Contract |
+| --- | --- |
+| `--config` | Choose a YAML config. Resolve target paths relative to its directory. |
+| `sync --dry-run` | Preview changes. Review any conflict before overwriting an existing file. |
+| `check --diff` | Compare expected and actual bytes, including line endings. No writes. |
+
+`0` in sync · `1` target drift, conflict or missing output · `2` invalid configuration or usage.
+
+Selected `CheckReport` properties expressed as JSON after the manual edit. The CLI prints text.
+
+```json
+{"ok": false, "issue_count": 1}
+```
 
 ## The Problem & Architecture
 
@@ -190,10 +231,10 @@ jobs:
   rulesync:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.12"
       - run: pip install git+https://github.com/llwwx/rulesync.git
@@ -237,7 +278,7 @@ The original v0.1.0 performance snapshot is retained below; results vary by Pyth
 | **2. Marker Bijectivity & Anchoring** | Source labels containing `\|`, `-->`, `%`, or Unicode whitespace round-trip losslessly; markers injected anywhere outside line 1 (or line 1 after frontmatter) never trigger false-positive ownership in `sync` or `clean`. |
 | **3. Arbitrary Unicode `.mdc` Round-Trip** | Any valid UTF-8 `description` / `globs` (including `:`, quotes, `\n`, `---`, YAML keywords,Emoji, and control characters `\x00`–`\x1f`, `\x85`, `\u2028`, `\u2029`) serializes on a single line and deserializes under `yaml.safe_load` to the exact input dictionary. |
 | **4. Workspace `os.lstat` Closure** | `config`, `source`, `--from`, and every `target.output` are lexically confined within `project_root`, pairwise collision-free, and verified component-by-component via `os.lstat` to block symlink/reparse-point escapes. |
-| **5. Literal Unified Diff Fidelity** | `--diff` preserves leading unified-diff context spaces on `- item` Markdown lists and outputs bracket literals (`[bold]x[/bold]`, `[/]`, `[link](url)`, `\[TODO]`) verbatim. |
+| **5. Literal Unified Diff Fidelity** | `--diff` preserves leading unified-diff context spaces on `- item` Markdown lists and outputs bracket literals (`[bold]x[/bold]`, `[/]`, `[link](README.md)`, `\[TODO]`) verbatim. |
 | **6. All-or-Nothing & Crash Atomicity** | Any conflict in a multi-target `sync` batch aborts preflight with zero bytes modified across the entire workspace; committed file writes use sibling temp-file + `os.replace`. |
 
 </details>
@@ -279,6 +320,19 @@ python scripts/bench.py
 ```
 
 Follow [the repository rules](AGENTS.md) and provide a minimal reproducible configuration for regressions.
+
+## Release checks
+
+Run from a fresh checkout in an isolated environment. See the [workflow](.github/workflows/ci.yml) for the full platform matrix.
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m pytest -v
+python -m build
+python tools/check_release.py dist
+```
 
 ## License
 
