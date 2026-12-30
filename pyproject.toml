@@ -71,6 +71,7 @@ only-include = [
   "src/rulesync",
   "README.md",
   "README.zh-CN.md",
+  "CHANGELOG.md",
   "assets",
   "LICENSE",
   "pyproject.toml",

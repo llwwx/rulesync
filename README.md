@@ -12,42 +12,59 @@
 
 </div>
 
-## Why rulesync?
-
-One editor gets a new testing rule, another keeps stale instructions, and a manual change to `AGENTS.md` vanishes on regeneration. Keep shared rules in a reviewed file, render each adapter separately and compare the bytes before syncing.
-
-<p align="center">
-  <img src="assets/concept.svg" width="960" alt="A local edit shows up even when the source is unchanged">
-</p>
-
 ## Quick start
 
-Requires Python 3.10+ and Git. Install this repository directly (PyYAML is the sole runtime dependency):
+**One minute with Python 3.10+ and Git** · Generate four instruction files from `.rulesync/rules.md`. Start in a fresh directory. PyYAML is the sole runtime dependency.
 
 ```bash
 git clone https://github.com/llwwx/rulesync.git
-cd rulesync
-python -m pip install .
-cd ..
-```
-
-Start in a fresh directory so your existing rules remain untouched:
-
-```bash
+python -m pip install ./rulesync
 mkdir rulesync-demo
 cd rulesync-demo
 rulesync init
-rulesync sync
+rulesync sync --protect-edits
 rulesync check --diff
 ```
 
-Actual summary for the default template's four enabled targets:
+The default template writes `AGENTS.md`, `CLAUDE.md`, Copilot instructions and a Cursor rule. The check prints this summary.
 
 ```text
 All 4 target(s) are in sync.
 ```
 
-For daily edits, update `.rulesync/rules.md` once and run `rulesync sync`. If someone manually edits a generated file, `rulesync check --diff` exits 1 with the textual difference.
+Edit `.rulesync/rules.md` for daily updates. **Plain `sync` can overwrite local changes to managed files.** With `--protect-edits`, a conflicting edit aborts the selected batch before any file is written. The check is a safeguard against accidental changes. A rewritten marker and matching body can pass it.
+
+## Why rulesync?
+
+One editor gets a new testing rule, another keeps stale instructions, and a manual change to `AGENTS.md` can vanish on regeneration. Keep shared rules in a reviewed file, render each adapter separately and compare the bytes before syncing.
+
+<p align="center">
+  <img src="assets/concept.svg" width="960" alt="A local edit shows up even when the source is unchanged">
+</p>
+
+### Protect a teammate's edit
+
+If someone appends `Local edit` to `AGENTS.md` while the source also changes, preview the refresh and inspect the diff.
+
+```bash
+rulesync sync --protect-edits --dry-run
+rulesync check --diff
+```
+
+The preview returns `1`. A real guarded sync stops at the same preflight.
+
+```text
+Sync aborted: 1 conflict(s) detected. No files were modified.
+```
+
+| What changed | Guarded sync |
+| --- | --- |
+| Source body only, or a missing output | Refreshes unchanged generated bodies and creates missing files. |
+| UTF-8 BOM or CRLF/CR only | Restores UTF-8 LF. Byte-identical files retain their timestamps. |
+| Target body, marker, source path or document layout | Stops the selected batch. Check the diff and merge useful edits into the source. |
+| Cursor frontmatter or target options | Stops for review. The marker records the source body, so an intentional option change and a manual frontmatter edit can look alike. |
+
+After review, back up any local text you need. To regenerate just one managed file, run `rulesync sync -t agents` or `rulesync sync -t cursor` as appropriate. Then rerun the guarded sync and check. The option applies only to `sync`. Writes are atomic per file. Preflight cannot roll back an I/O failure midway through a batch.
 
 ### Adopt existing rule files
 
@@ -82,9 +99,13 @@ from rulesync.engine import run_check, run_init, run_sync
 with TemporaryDirectory() as folder:
     config = Path(folder) / ".rulesync.yaml"
     run_init(config)
-    run_sync(config)
+    run_sync(config, protect_edits=True)
     report = run_check(config)
     assert report.ok and len(report.items) == 4
+    target = Path(folder) / "AGENTS.md"
+    target.write_bytes(target.read_bytes() + b"Local edit\n")
+    assert run_sync(config, protect_edits=True).blocked
+    assert target.read_bytes().endswith(b"Local edit\n")
 ```
 
 After installing the package, this command can gate a CI job.
@@ -99,6 +120,7 @@ rulesync check --diff
 | --- | --- |
 | `--config` | Choose a YAML config. Resolve target paths relative to its directory. |
 | `sync --dry-run` | Preview changes. Review any conflict before overwriting an existing file. |
+| `sync --protect-edits` | Verify the body against its own generation marker and compare the wrapper with current settings. Works with `--dry-run` and `-t`. Combining with `--force` exits `2`. |
 | `check --diff` | Compare expected and actual bytes, including line endings. No writes. |
 
 `0` in sync · `1` target drift, conflict or missing output · `2` invalid configuration or usage.
@@ -149,7 +171,7 @@ flowchart LR
 - **Position-anchored markers, All-or-Nothing preflight & `os.lstat` guard**: Every generated file carries a strictly anchored `<!-- rulesync:managed:v1 | source: ... | sha256: ... | DO NOT EDIT -->` header. Pre-existing unmanaged files abort the entire sync batch before touching disk unless `--force` is passed. Every path component (`config`, `source`, `--from`, `output`) is verified via `os.lstat` so directories and symlinks are never overwritten or followed, even with `--force`.
 - **Native Cursor `.mdc` frontmatter**: Keeps YAML frontmatter (`---`) strictly on line 1 so Cursor's rule parser works natively, renders unset `globs` cleanly as `globs:` (never `globs: null`), escapes arbitrary Unicode/control scalars losslessly, and anchors the managed marker immediately after the closing `---`.
 - **Deterministic UTF-8 LF & per-file atomic `os.replace`**: Strips UTF-8 BOMs, normalizes CRLF/CR to LF (`\n`), writes via sibling temp-file + `os.replace` (preserving POSIX `umask` and existing file modes), and short-circuits unchanged targets via byte-equality (`memcmp`) to preserve `mtime`.
-- **Two-tier drift diagnostics**: `rulesync check --diff` compares full expected output bytes against disk while reading the embedded source `sha256` to pinpoint whether drift came from an unsynced source edit, an unauthorized edit to a generated file, a `.rulesync.yaml` option change, or CRLF/BOM conversion.
+- **Drift diagnostics** use complete output bytes and the marker's source digest. `rulesync check --diff` reports local changes even if the source digest also changed. Review Cursor options alongside the frontmatter.
 
 ---
 
@@ -201,7 +223,7 @@ All commands accept `-c / --config <path>` (anchoring `project_root` to that con
 | Command | Key Flags | Description |
 | :--- | :--- | :--- |
 | `rulesync init` | `--from <file>`, `--source <rel>`, `-f/--force` | Create `.rulesync.yaml` and `.rulesync/rules.md` (strips `.mdc` YAML frontmatter and managed headers on import). |
-| `rulesync sync` | `-t/--target <name>`, `-n/--dry-run`, `-f/--force` | Render and atomically sync enabled (or explicitly `-t` targeted) rule files in binary UTF-8 LF. |
+| `rulesync sync` | `-t/--target <name>`, `-n/--dry-run`, `--protect-edits` or `-f/--force` | Render selected files and atomically replace each changed target in UTF-8 LF. |
 | `rulesync check` | `-t/--target <name>`, `--diff` | Verify target files exist, carry a valid anchored header, and match expected bytes. |
 | `rulesync clean` | `-t/--target <name>`, `-n/--dry-run` | Remove only `rulesync`-managed files; unmanaged files and parent directories are kept intact. |
 
@@ -265,7 +287,7 @@ The original v0.1.0 performance snapshot is retained below; results vary by Pyth
 | **Runtime Dependencies** | **1** (`PyYAML` only — zero `typer` / `rich` / `pydantic` import tree; `-61.8%` `sys.modules` on `check`) |
 | **In-Memory Render Throughput** | **> 1,030,000 target renders/sec** (`~147,600` full 7-target suites/sec; custom single-line YAML frontmatter serializer) |
 | **Steady-State Disk Verification** | `memcmp` byte-equality fast path after single-pass `os.lstat` with cached parent prefixes |
-| **Automated Test Suite** | **67** unit, CLI E2E, and **Hypothesis** property-based tests in the original benchmark; 71 passed in the latest local regression audit |
+| **Automated Test Suite** | The original benchmark covered **67** tests. Current tests also cover guarded sync, simultaneous edits, encoding repair and all seven adapters. |
 
 <details>
 <summary><b>Formal Invariants Verified by Hypothesis (Click to expand)</b></summary>

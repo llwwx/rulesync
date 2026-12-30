@@ -12,6 +12,28 @@
 
 </div>
 
+## 快速上手
+
+**用 Python 3.10+ 和 Git 在一分钟内试跑** · 从 `.rulesync/rules.md` 生成四份指令文件。请在全新目录试跑，运行时只依赖 PyYAML。
+
+```bash
+git clone https://github.com/llwwx/rulesync.git
+python -m pip install ./rulesync
+mkdir rulesync-demo
+cd rulesync-demo
+rulesync init
+rulesync sync --protect-edits
+rulesync check --diff
+```
+
+默认模板生成 `AGENTS.md`、`CLAUDE.md`、Copilot 指令和 Cursor 规则。检查通过后显示以下摘要。
+
+```text
+All 4 target(s) are in sync.
+```
+
+日常编辑 `.rulesync/rules.md`。**普通 `sync` 会覆盖受管文件中的手动改动。** 加上 `--protect-edits` 后，发现冲突会在写入前停止整批同步。这项检查用于防止意外丢失改动。如果标记和正文被一起改写且摘要匹配，仍可能通过检查。
+
 ## 为什么需要 rulesync？
 
 一个编辑器收到了新测试规则，另一个仍使用旧指令，直接手改 `AGENTS.md` 还可能在重新生成时丢失。把公共规则放在可审阅的源文件里，按目标工具生成，再逐字节检查。
@@ -20,34 +42,29 @@
   <img src="assets/concept.zh-CN.svg" width="960" alt="即使源规则没变，手改目标文件仍会被发现">
 </p>
 
-## 快速上手
+### 保留同事的手动改动
 
-需要 Python 3.10+ 和 Git。安装本项目源码（仅依赖 PyYAML）：
-
-```bash
-git clone https://github.com/llwwx/rulesync.git
-cd rulesync
-python -m pip install .
-cd ..
-```
-
-从全新目录开始，避免误修改已有规则：
+假设有人向 `AGENTS.md` 追加了 `Local edit`，同时源规则也发生变化。先预览这次同步，再查看逐行差异。
 
 ```bash
-mkdir rulesync-demo
-cd rulesync-demo
-rulesync init
-rulesync sync
+rulesync sync --protect-edits --dry-run
 rulesync check --diff
 ```
 
-实测初始模板创建四个启用目标，最后输出：
+预览返回 `1`。实际同步时，同样会在预检阶段停止。
 
 ```text
-All 4 target(s) are in sync.
+Sync aborted: 1 conflict(s) detected. No files were modified.
 ```
 
-日常只编辑 `.rulesync/rules.md`，然后运行 `rulesync sync`。当生成文件被人工修改，`rulesync check --diff` 通过退出码 1 和逐行差异定位漂移。
+| 发生的变化 | 启用保护后的行为 |
+| --- | --- |
+| 只修改源正文，或目标文件缺失 | 刷新未被手改的生成文件，补建缺失目标。 |
+| 只增加 UTF-8 BOM 或改为 CRLF/CR | 恢复 UTF-8 LF。字节完全一致的目标保留修改时间。 |
+| 目标正文、标记、来源路径或文档结构变化 | 停止选中目标的整批同步。请审阅差异，将有价值的改动合并到源文件。 |
+| Cursor 文件头或目标选项变化 | 停止并等待复核。标记只记录源正文，修改配置选项和手改文件头可能产生相同差异。 |
+
+确认后先备份想保留的本地内容。需要单独重新生成一个受管文件时，按目标运行 `rulesync sync -t agents` 或 `rulesync sync -t cursor`。随后重新执行带保护的同步并检查。保护参数只适用于 `sync`。原子替换以单个文件为单位，预检无法回滚批量写入中途发生的 I/O 故障。
 
 ### 接管现有项目的规则
 
@@ -82,9 +99,13 @@ from rulesync.engine import run_check, run_init, run_sync
 with TemporaryDirectory() as folder:
     config = Path(folder) / ".rulesync.yaml"
     run_init(config)
-    run_sync(config)
+    run_sync(config, protect_edits=True)
     report = run_check(config)
     assert report.ok and len(report.items) == 4
+    target = Path(folder) / "AGENTS.md"
+    target.write_bytes(target.read_bytes() + b"Local edit\n")
+    assert run_sync(config, protect_edits=True).blocked
+    assert target.read_bytes().endswith(b"Local edit\n")
 ```
 
 安装后可将这条命令加入 CI，检查示例是否通过。
@@ -99,6 +120,7 @@ rulesync check --diff
 | --- | --- |
 | `--config` | 选择 YAML 配置文件。输出路径相对于配置文件所在目录解析。 |
 | `sync --dry-run` | 预览写入计划。覆盖现存文件之前先审查冲突。 |
+| `sync --protect-edits` | 用生成时的标记核对正文，再按当前配置比对文档结构。可搭配 `--dry-run` 和 `-t`，与 `--force` 同用返回 `2`。 |
 | `check --diff` | 比较预期与实际字节，包括换行符。检查不会写入文件。 |
 
 `0` 已同步 · `1` 文件偏差、冲突或缺少目标 · `2` 配置或用法有误。
@@ -149,7 +171,7 @@ flowchart LR
 - **位置锚定受控头、全或无（All-or-Nothing）冲突预检与全路径 `os.lstat` 防护**：所有生成文件均注入严格锚定位置的 `<!-- rulesync:managed:v1 | source: ... | sha256: ... | DO NOT EDIT -->` 受控头。若目标路径存在未受控手写文件，默认整批阻断且零字节改动；对 `config`、`source`、`--from`、`output` 全路径逐级执行 `os.lstat` 校验，即使传入 `--force` 也绝不覆盖目录或跟随符号链接越界。
 - **原生适配 Cursor `.mdc` 首行 YAML Frontmatter**：严格保证 `.mdc` 第 1 行为 `---`，将未配置的 `globs` 干净序列化为 `globs:`（杜绝 `globs: null`），对任意特殊 Unicode 与控制字符执行无损单行转义，并将受控头紧贴闭合 `---` 之后。
 - **跨平台确定性二进制 UTF-8 LF 与 `os.replace` 崩溃原子替换**：自动剥离 UTF-8 BOM、将 CRLF/CR 统一归一为 LF（`\n`）；采用同目录临时文件 + `os.replace` 崩溃原子写盘（完整继承原有文件权限或当前进程 POSIX `umask`），一致态直接走内存字节比对（`memcmp`）快速短路以保留文件 `mtime`。
-- **双层哈希精准漂移归因**：`rulesync check --diff` 同时比对完整期望字节流与头部嵌入的源规则 `sha256`，精准区分“源规则已更新未同步”、“生成文件被局部手改”、“`.rulesync.yaml` 选项变更”与“CRLF/BOM 换行污染”。
+- **偏差诊断**会比对完整输出字节与标记中的源摘要。即使源摘要同时发生变化，`rulesync check --diff` 仍会提示目标文件的本地改动。请配合 Cursor 配置选项复核文件头。
 
 ---
 
@@ -201,7 +223,7 @@ targets:
 | 命令 | 核心参数 | 功能说明 |
 | :--- | :--- | :--- |
 | `rulesync init` | `--from <file>`, `--source <rel>`, `-f/--force` | 初始化 `.rulesync.yaml` 与 `.rulesync/rules.md`（导入时自动剥离 `.mdc` Frontmatter 与旧受控头）。 |
-| `rulesync sync` | `-t/--target <name>`, `-n/--dry-run`, `-f/--force` | 渲染并以二进制 UTF-8 LF 原子写入启用（或 `-t` 指定）的目标规则文件。 |
+| `rulesync sync` | `-t/--target <name>`, `-n/--dry-run`, `--protect-edits` 或 `-f/--force` | 渲染选中目标，并以 UTF-8 LF 格式逐个原子替换有变化的文件。 |
 | `rulesync check` | `-t/--target <name>`, `--diff` | 校验目标文件是否存在、携带合法锚定受控头且与期望字节流完全一致。 |
 | `rulesync clean` | `-t/--target <name>`, `-n/--dry-run` | 仅安全清理带有 `rulesync` 受控标记的文件；未受控文件与父目录原样保留。 |
 
@@ -265,7 +287,7 @@ repos:
 | **运行时第三方依赖** | **1** 个（仅 `PyYAML`，无 `typer` / `rich` / `pydantic` 重型依赖链；`check` 冷启动导入模块数削减 `61.8%`） |
 | **内存渲染吞吐量** | **> 1,030,000 次目标渲染/秒**（约 `147,600` 套全量 7 目标渲染/秒，内置零状态机开销的单行 YAML Frontmatter 序列化器） |
 | **一致态磁盘校验** | 单遍 `os.lstat`（含父目录安全前缀缓存）+ `memcmp` 字节相等快速短路 |
-| **自动化验证矩阵** | 原始基准含 **67** 项单元/CLI/Hypothesis 属性测试；最近本地回归复验 **71 项通过** |
+| **自动化验证矩阵** | 原始基准含 **67** 项测试。当前测试还覆盖同步保护、同时修改源和目标、编码修复及全部七种适配器。 |
 
 <details>
 <summary><b>经 Hypothesis 属性测试验证的 6 大形式化不变量（点击展开）</b></summary>

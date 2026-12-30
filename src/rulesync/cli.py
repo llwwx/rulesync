@@ -114,8 +114,14 @@ def build_parser() -> argparse.ArgumentParser:
         "-t", "--target", action="append", default=None, help="Target(s) to sync (repeatable)."
     )
     p_sync.add_argument("-n", "--dry-run", action="store_true", help="Preview changes without writing files.")
-    p_sync.add_argument(
+    sync_policy = p_sync.add_mutually_exclusive_group()
+    sync_policy.add_argument(
         "-f", "--force", action="store_true", help="Adopt and overwrite existing unmanaged files."
+    )
+    sync_policy.add_argument(
+        "--protect-edits",
+        action="store_true",
+        help="Abort the batch if a managed body, marker or adapter layout has changed locally.",
     )
 
     p_check = sub.add_parser(
@@ -205,7 +211,13 @@ def run_cli(
             return int(ExitCode.OK)
 
         if ns.command == "sync":
-            rep_sync = run_sync(cfg_path, requested_targets=ns.target, dry_run=ns.dry_run, force=ns.force)
+            rep_sync = run_sync(
+                cfg_path,
+                requested_targets=ns.target,
+                dry_run=ns.dry_run,
+                force=ns.force,
+                protect_edits=ns.protect_edits,
+            )
             if not rep_sync.items:
                 out.write("No targets enabled. Enable targets in '.rulesync.yaml' or pass '--target'.\n")
                 return int(ExitCode.OK)

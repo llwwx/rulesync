@@ -15,6 +15,7 @@ from rulesync.adapters import (
     ADAPTER_REGISTRY,
     CanonicalRuleSet,
     TargetConfig,
+    TargetSpec,
     decode_utf8_bytes,
     extract_imported_body,
     get_adapter,
@@ -329,13 +330,50 @@ def _target_loc(project_root: Path, tcfg: TargetConfig) -> tuple[Path, str]:
     )
 
 
+def _plan_existing_target(
+    actual: bytes,
+    rendered: str,
+    rel_posix: str,
+    spec: TargetSpec,
+    ruleset: CanonicalRuleSet,
+    tcfg: TargetConfig,
+    *,
+    force: bool,
+    protect_edits: bool,
+) -> tuple[SyncStatus, str]:
+    if actual == rendered.encode("utf-8"):
+        return SyncStatus.UNCHANGED, ""
+    decoded = try_decode_utf8(actual)
+    header = spec.parse_managed_header(decoded) if decoded is not None else None
+    if decoded is None or header is None:
+        if force:
+            return SyncStatus.OVERWRITTEN, "adopted unmanaged file (--force)"
+        return SyncStatus.CONFLICT, (
+            "unmanaged file exists. Review before adopting with 'rulesync sync --force' "
+            f"or importing with 'rulesync init --from {rel_posix}'"
+        )
+    if protect_edits:
+        reason = spec.managed_edit_reason(decoded, header, ruleset, tcfg)
+        if reason:
+            return SyncStatus.CONFLICT, f"{reason}. Review with 'rulesync check --diff' before syncing"
+    return SyncStatus.UPDATED, ""
+
+
 def run_sync(
     config_path: Path,
     *,
     requested_targets: Sequence[str] | None = None,
     dry_run: bool = False,
     force: bool = False,
+    protect_edits: bool = False,
 ) -> SyncReport:
+    """Preflight all selected targets before applying any writes.
+
+    With protect_edits, a managed file must still match its own generation
+    marker and the configured adapter layout before a source refresh.
+    """
+    if protect_edits and force:
+        raise ConfigError("'--protect-edits' and '--force' cannot be combined.")
     cfg = load_config(config_path)
     safe_dirs: set[str] = set()
     ruleset = load_canonical_ruleset(cfg, safe_dirs=safe_dirs)
@@ -363,28 +401,18 @@ def run_sync(
         elif kind == "MISSING":
             plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.CREATED, ""))
         else:
-            actual = _read_file_bytes(str(out_path))
-            if actual == rendered.encode("utf-8"):
-                plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.UNCHANGED, ""))
-            else:
-                decoded = try_decode_utf8(actual)
-                if decoded is not None and spec.parse_managed_header(decoded) is not None:
-                    plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.UPDATED, ""))
-                elif force:
-                    plans.append(
-                        (
-                            tcfg.name,
-                            rel_posix,
-                            out_path,
-                            rendered,
-                            SyncStatus.OVERWRITTEN,
-                            "adopted unmanaged file (--force)",
-                        )
-                    )
-                else:
-                    has_conflict = True
-                    msg = f"unmanaged file exists; use 'rulesync sync --force' to adopt or 'rulesync init --from {rel_posix}' to import"
-                    plans.append((tcfg.name, rel_posix, out_path, rendered, SyncStatus.CONFLICT, msg))
+            status, detail = _plan_existing_target(
+                _read_file_bytes(str(out_path)),
+                rendered,
+                rel_posix,
+                spec,
+                ruleset,
+                tcfg,
+                force=force,
+                protect_edits=protect_edits,
+            )
+            has_conflict |= status == SyncStatus.CONFLICT
+            plans.append((tcfg.name, rel_posix, out_path, rendered, status, detail))
 
     if has_conflict:
         items = tuple(
@@ -505,6 +533,11 @@ def run_check(
             == expected_bytes
         ):
             msg = "CRLF line endings or UTF-8 BOM detected (expected pure UTF-8 LF)"
+        elif edit := spec.managed_edit_reason(decoded, header, ruleset, tcfg):
+            source_note = (
+                ". Source digest also differs" if header.source_sha256 != ruleset.source_sha256 else ""
+            )
+            msg = f"{edit}{source_note}. Review the diff before syncing"
         elif header.source_sha256 != ruleset.source_sha256:
             msg = "source updated; run 'rulesync sync'"
         else:

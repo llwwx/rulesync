@@ -123,7 +123,7 @@ def format_managed_header(source_label: str | Path, source_sha256: str) -> str:
 
 def _match_header_line(line: str) -> ManagedHeader | None:
     match = MANAGED_HEADER_RE.match(line)
-    if match is None or int(match.group("version")) != MANAGED_SCHEMA_VERSION:
+    if match is None or match.group("version").lstrip("0") != str(MANAGED_SCHEMA_VERSION):
         return None
     return ManagedHeader(MANAGED_SCHEMA_VERSION, _pct_decode(match.group("source")), match.group("sha256"))
 
@@ -271,6 +271,34 @@ class TargetSpec:
             if self.frontmatter
             else parse_first_line_header(raw_text)
         )
+
+    def managed_edit_reason(
+        self,
+        decoded: str,
+        header: ManagedHeader,
+        ruleset: CanonicalRuleSet,
+        target_cfg: TargetConfig,
+    ) -> str:
+        """Explain changes beyond a source refresh and simple line-ending repairs.
+
+        Compare the existing body against its own generation marker first. A new
+        source digest alone cannot tell whether someone also edited that target.
+        """
+        body = extract_imported_body(decoded)
+        if sha256_text(body) != header.source_sha256:
+            return "target modified locally or marker digest changed"
+        if header.source_label != ruleset.primary_source_label:
+            return "source path differs from the managed marker"
+
+        # The v1 digest covers only the source body. Rebuild the previous file
+        # with today's options and require the rest of the wrapper to agree.
+        previous = CanonicalRuleSet(ruleset.source_paths, body, header.source_sha256)
+        normalized = decoded.replace("\r\n", "\n").replace("\r", "\n")
+        if normalized != self.render(previous, target_cfg):
+            if self.frontmatter:
+                return "Cursor frontmatter, target options or managed layout changed"
+            return "managed marker or document layout changed"
+        return ""
 
 
 ADAPTER_REGISTRY: dict[str, TargetSpec] = {
