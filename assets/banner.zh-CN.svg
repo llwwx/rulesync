@@ -1,168 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" xml:lang="zh-CN" role="img" aria-labelledby="title">
-<title id="title">rulesync · 一份规则，四个默认目标</title>
-<defs>
-<linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="#101d31"/><stop offset="1" stop-color="#0a1221"/>
-</linearGradient>
-<radialGradient id="light" cx="0.75" cy="0.25" r="0.8">
-<stop stop-color="#64d7b1" stop-opacity=".13"/><stop offset="1" stop-color="#64d7b1" stop-opacity="0"/>
-</radialGradient>
-</defs>
-<rect x="0.5" y="0.5" width="959" height="279" rx="18" fill="url(#base)" stroke="#314257"/>
-<rect x="1" y="1" width="958" height="278" rx="18" fill="url(#light)" stroke="none"/>
-<g opacity=".29">
-<circle cx="464" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="464" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="477" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="490" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="503" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="516" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="529" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="542" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="555" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="568" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="38" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="55" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="72" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="89" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="106" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="123" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="140" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="157" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="174" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="191" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="208" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="225" r="1.1" fill="#64d7b1" stroke="none"/>
-<circle cx="581" cy="242" r="1.1" fill="#64d7b1" stroke="none"/>
-</g>
-<g transform="translate(38 34) scale(.86)"><path d="M7 7H22L17 2M22 7L17 12M29 29H14L19 24M14 29L19 34M28 9V21M8 27V15" fill="none" stroke="#64d7b1" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="82" y="57" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#64d7b1" text-anchor="start" font-weight="650">工程协作 · AI 工具规则</text>
-<text x="36" y="128" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="56" fill="#f5f8ff" text-anchor="start" font-weight="650">rulesync</text>
-<text x="40" y="170" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="22" fill="#aec3db" text-anchor="start" font-weight="400">一份规则，四个默认目标</text>
-<rect x="40" y="205" width="74" height="35" rx="17" fill="#13243a" stroke="#314257"/>
-<text x="77.0" y="228" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#f5f8ff" text-anchor="middle" font-weight="650">YAML</text>
-<rect x="123" y="205" width="107" height="35" rx="17" fill="#13243a" stroke="#314257"/>
-<text x="176.5" y="228" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#f5f8ff" text-anchor="middle" font-weight="650">Markdown</text>
-<rect x="239" y="205" width="125" height="35" rx="17" fill="#13243a" stroke="#314257"/>
-<text x="301.5" y="228" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#f5f8ff" text-anchor="middle" font-weight="650">持续集成检查</text>
-<rect x="533" y="33" width="392" height="214" rx="14" fill="#0a1425" stroke="#374c64"/>
-<text x="557" y="69" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="18" fill="#f5f8ff" text-anchor="start" font-weight="650">默认模板 · rulesync check</text>
-<path d="M557 85H901" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="562" cy="113" r="4" fill="#f5f8ff" stroke="none"/>
-<text x="578" y="118" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" fill="#aec3db" text-anchor="start" font-weight="400">生成目标</text>
-<text x="900" y="118" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="end" font-weight="650">4</text>
-<circle cx="562" cy="158" r="4" fill="#ffad86" stroke="none"/>
-<text x="578" y="163" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" fill="#aec3db" text-anchor="start" font-weight="400">本地修改</text>
-<text x="900" y="163" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#ffad86" text-anchor="end" font-weight="650">1   DRIFT</text>
-<circle cx="562" cy="203" r="4" fill="#ffad86" stroke="none"/>
-<text x="578" y="208" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="16" fill="#aec3db" text-anchor="start" font-weight="400">退出码</text>
-<text x="900" y="208" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#ffad86" text-anchor="end" font-weight="650">1</text>
+<svg xml:lang="zh-CN" xmlns="http://www.w3.org/2000/svg" width="960" height="280" viewBox="0 0 960 280" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="title">rulesync</title>
+<desc id="desc">共享 Markdown 与四个默认目标</desc>
+<rect x="0" y="0" width="960" height="280" rx="0" fill="#101d2b"/>
+<text x="44" y="55" font-size="16" fill="#9eeaca" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="0.9">共享指令</text>
+<text x="37" y="144" font-size="80" fill="#f2f8fd" font-weight="700" letter-spacing="-1.4">rulesync</text>
+<text x="45" y="200" font-size="26" fill="#f2f8fd" font-weight="500">一份源规则，四个生成目标。</text>
+<rect x="469" y="105" width="136" height="65" rx="8" fill="#9eeaca"/>
+<text x="537" y="145" font-size="20" fill="#101d2b" font-weight="700" text-anchor="middle" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">rules.md</text>
+<path d="M605 138H649Q670 138 670 118V45H735" fill="none" stroke="#84a4ac" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="735" cy="45" r="5" fill="#9eeaca"/>
+<text x="754" y="51" font-size="18" fill="#f2f8fd" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">AGENTS.md</text>
+<path d="M605 138H649Q670 138 670 118V107H735" fill="none" stroke="#84a4ac" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="735" cy="107" r="5" fill="#9eeaca"/>
+<text x="754" y="113" font-size="18" fill="#f2f8fd" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">CLAUDE.md</text>
+<path d="M605 138H649Q670 138 670 158V169H735" fill="none" stroke="#84a4ac" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="735" cy="169" r="5" fill="#9eeaca"/>
+<text x="754" y="175" font-size="18" fill="#f2f8fd" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">Copilot</text>
+<path d="M605 138H649Q670 138 670 158V231H735" fill="none" stroke="#84a4ac" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="735" cy="231" r="5" fill="#9eeaca"/>
+<text x="754" y="237" font-size="18" fill="#f2f8fd" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">Cursor</text>
 </svg>

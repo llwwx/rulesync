@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" width="960" alt="rulesync · One rule source for four default targets">
+<img src="assets/banner.svg" width="100%" alt="rulesync · The four default targets stop together when one managed file conflicts">
 
-**Generate tool-specific instruction files from one Markdown source and detect drift in CI.**
-
-<img src="assets/badges.svg" height="22" alt="rulesync 0.1.0 · Python · PyYAML · Ruff">
+**Generate four coding-assistant instruction files from one Markdown source, inspect drift in CI and protect local edits before syncing.**
 
 **English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/rulesync/actions/workflows/ci.yml) · [License](LICENSE)
 
 [Why rulesync?](#why-rulesync) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
 
 </div>
+
+An editor may have a new rule that never reached the shared source. Inspect the diff first and use `--protect-edits` to pause regeneration when a managed file has changed locally.
 
 ## Quick start
 
@@ -38,9 +38,9 @@ Edit `.rulesync/rules.md` for daily updates. **Plain `sync` can overwrite local 
 
 One editor gets a new testing rule, another keeps stale instructions, and a manual change to `AGENTS.md` can vanish on regeneration. Keep shared rules in a reviewed file, render each adapter separately and compare the bytes before syncing.
 
-<p align="center">
-  <img src="assets/concept.svg" width="960" alt="A local edit shows up even when the source is unchanged">
-</p>
+<img src="assets/concept.svg" width="100%" alt="The four default targets stop together when one managed file conflicts">
+
+The source changed and someone edited **AGENTS.md** directly. One conflict blocks every proposed write in this guarded sync. The three other files remain untouched pending review.
 
 ### Protect a teammate's edit
 
@@ -80,11 +80,9 @@ rulesync sync --dry-run --force
 
 ---
 
-<p align="center">
-  <img src="assets/demo.svg" width="960" alt="Default template · one edited target">
-</p>
+<img src="assets/demo.svg" width="100%" alt="The clean check passes, a protected sync refuses all writes and the final check reports four issues">
 
-The second check runs after appending `Local edit` to the generated `AGENTS.md` in a disposable workspace. Run `rulesync check --diff` before deciding which text to keep.
+[Inspect the terminal diff](assets/terminal-demo.svg). In a disposable project, append `New rule` to `.rulesync/rules.md` and `Local edit` to `AGENTS.md` before the guarded sync. Then run `rulesync check --diff` to decide which text to keep.
 
 ## Reading the result
 
@@ -344,6 +342,8 @@ python scripts/bench.py
 Follow [the repository rules](AGENTS.md) and provide a minimal reproducible configuration for regressions.
 
 ## Release checks
+
+<img src="assets/badges.svg" height="22" alt="rulesync 0.1.0 · Python · PyYAML · Ruff">
 
 Run from a fresh checkout in an isolated environment. See the [workflow](.github/workflows/ci.yml) for the full platform matrix.
 

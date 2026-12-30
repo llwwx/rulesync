@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" width="960" alt="rulesync · 一份规则，四个默认目标">
+<img src="assets/banner.zh-CN.svg" width="100%" alt="rulesync · 一个受管文件发生冲突时，四个默认目标一并停止写入">
 
-**从一份 Markdown 生成各工具的指令文件，在 CI 中发现偏差。**
-
-<img src="assets/badges.zh-CN.svg" height="22" alt="rulesync 0.1.0 · Python · PyYAML · Ruff">
+**从一份 Markdown 生成四种编程助手的指令文件，在 CI 中查看偏差，并在同步前保护本地改动。**
 
 [English](README.md) · **简体中文** · [CI](https://github.com/llwwx/rulesync/actions/workflows/ci.yml) · [许可](LICENSE)
 
 [为什么需要 rulesync？](#为什么需要-rulesync) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
 
 </div>
+
+某个编辑器里的新增指令可能还没合回共享规则。先查看差异，再用 `--protect-edits` 在受管文件被手动改动时暂停重新生成。
 
 ## 快速上手
 
@@ -38,9 +38,9 @@ All 4 target(s) are in sync.
 
 一个编辑器收到了新测试规则，另一个仍使用旧指令，直接手改 `AGENTS.md` 还可能在重新生成时丢失。把公共规则放在可审阅的源文件里，按目标工具生成，再逐字节检查。
 
-<p align="center">
-  <img src="assets/concept.zh-CN.svg" width="960" alt="即使源规则没变，手改目标文件仍会被发现">
-</p>
+<img src="assets/concept.zh-CN.svg" width="100%" alt="一个受管文件发生冲突时，四个默认目标一并停止写入">
+
+源规则已更新，同时有人手动修改了 **AGENTS.md**。这次带保护的同步在预检阶段发现一处冲突，整批停止，其他三个目标也保持原样。
 
 ### 保留同事的手动改动
 
@@ -80,11 +80,9 @@ rulesync sync --dry-run --force
 
 ---
 
-<p align="center">
-  <img src="assets/demo.zh-CN.svg" width="960" alt="默认模板 · 仅修改一个目标">
-</p>
+<img src="assets/demo.zh-CN.svg" width="100%" alt="初次检查通过，手动改动后带保护同步停止写入，最后检查发现四项差异">
 
-第二次检查前，在临时工作区生成的 `AGENTS.md` 末尾追加了 `Local edit`。实际项目中先用 `rulesync check --diff` 决定保留哪些内容。
+[查看终端差异](assets/terminal-demo.svg)。在一次性示例目录中，向 `.rulesync/rules.md` 追加 `New rule`，并向 `AGENTS.md` 追加 `Local edit`，再运行带保护的同步。用 `rulesync check --diff` 查看改动，决定保留哪些内容。
 
 ## 解读结果
 
@@ -344,6 +342,8 @@ python scripts/bench.py
 请阅读[仓库规则](AGENTS.md)，并为修复提供最小配置和回归用例。
 
 ## 发布前验证
+
+<img src="assets/badges.zh-CN.svg" height="22" alt="rulesync 0.1.0 · Python · PyYAML · Ruff">
 
 在独立环境中，从干净的仓库根目录运行。完整平台组合见 [CI 配置](.github/workflows/ci.yml)。
 

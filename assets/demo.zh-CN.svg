@@ -1,35 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" xml:lang="zh-CN" role="img" aria-labelledby="title">
-<title id="title">rulesync · 默认模板 · 仅修改一个目标</title>
-<defs>
-<linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
-<stop stop-color="#101d31"/><stop offset="1" stop-color="#0a1221"/>
-</linearGradient>
-<radialGradient id="light" cx="0.75" cy="0.25" r="0.8">
-<stop stop-color="#64d7b1" stop-opacity=".13"/><stop offset="1" stop-color="#64d7b1" stop-opacity="0"/>
-</radialGradient>
-</defs>
-<rect x="0.5" y="0.5" width="959" height="363" rx="18" fill="url(#base)" stroke="#314257"/>
-<rect x="1" y="1" width="958" height="362" rx="18" fill="url(#light)" stroke="none"/>
-<rect x="19" y="17" width="922" height="329" rx="12" fill="#080f1b" stroke="#314257"/>
-<circle cx="42" cy="40" r="5" fill="#ff917d" stroke="none"/>
-<circle cx="60" cy="40" r="5" fill="#f5ce7b" stroke="none"/>
-<circle cx="78" cy="40" r="5" fill="#5dd9ab" stroke="none"/>
-<text x="107" y="45" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="15" fill="#aec3db" text-anchor="start" font-weight="650">默认模板 · 仅修改一个目标</text>
-<text x="918" y="45" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#64d7b1" text-anchor="end" font-weight="650">终端输出节选</text>
-<path d="M20 61H940" fill="none" stroke="#314257" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<g xml:space="preserve">
-<text x="42" y="96" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#64d7b1" text-anchor="start" font-weight="650">$ rulesync check --diff</text>
-<rect x="814" y="76" width="104" height="27" rx="6" fill="#68e4bb" stroke="none" fill-opacity=".13"/>
-<text x="866" y="95" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="15" fill="#68e4bb" text-anchor="middle" font-weight="650">退出码 0</text>
-<text x="42" y="122.62" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">  OK          agents         AGENTS.md</text>
-<text x="42" y="149.25" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">  OK          claude         CLAUDE.md</text>
-<text x="42" y="175.88" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">  OK          copilot        .github/copilot-instructions.md</text>
-<text x="42" y="202.5" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">  OK          cursor         .cursor/rules/project.mdc</text>
-<text x="42" y="229.12" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">All 4 target(s) are in sync.</text>
-<text x="42" y="265.75" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#64d7b1" text-anchor="start" font-weight="650">$ rulesync check</text>
-<rect x="814" y="245.75" width="104" height="27" rx="6" fill="#ffad86" stroke="none" fill-opacity=".13"/>
-<text x="866" y="264.75" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="15" fill="#ffad86" text-anchor="middle" font-weight="650">退出码 1</text>
-<text x="42" y="292.38" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">  DRIFT       agents         AGENTS.md</text>
-<text x="42" y="319.0" font-family="Consolas, Liberation Mono, Menlo, DejaVu Sans Mono, Microsoft YaHei, monospace" font-size="17" fill="#f5f8ff" text-anchor="start" font-weight="400">Check failed: 1 issue(s) across 4 target(s).</text>
-</g>
+<svg xml:lang="zh-CN" xmlns="http://www.w3.org/2000/svg" width="960" height="364" viewBox="0 0 960 364" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
+<title id="title">检查、同步与复核</title>
+<desc id="desc">$ rulesync check --diff
+All 4 target(s) are in sync.
+AGENTS.md + Local edit
+.rulesync/rules.md + New rule
+$ rulesync sync --protect-edits
+Sync aborted: 1 conflict(s) detected. No files were modified.
+$ rulesync check --diff
+Check failed: 4 issue(s) across 4 target(s).</desc>
+<rect x="0" y="0" width="960" height="364" rx="0" fill="#101d2b"/>
+<rect x="0" y="0" width="16" height="106" rx="0" fill="#9eeaca"/>
+<rect x="0" y="106" width="16" height="258" rx="0" fill="#ffb485"/>
+<text x="42" y="42" font-size="21" fill="#f2f8fd" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">$ rulesync check --diff</text>
+<text x="918" y="42" font-size="18" fill="#9eeaca" font-weight="700" text-anchor="end" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">EXIT 0</text>
+<text x="43" y="81" font-size="20" fill="#9eeaca" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">All 4 target(s) are in sync.</text>
+<path d="M45 106L918 106" fill="none" stroke="#84a4ac" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="0.54"/>
+<text x="44" y="144" font-size="15" fill="#ffb485" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="0.9">源文件与目标均被修改后</text>
+<text x="43" y="186" font-size="21" fill="#f2f8fd" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">$ rulesync sync --protect-edits</text>
+<text x="916" y="186" font-size="18" fill="#ffb485" font-weight="700" text-anchor="end" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">EXIT 1</text>
+<text x="43" y="223" font-size="19" fill="#ffb485" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">Sync aborted: 1 conflict(s) detected. No files were modified.</text>
+<text x="43" y="283" font-size="21" fill="#f2f8fd" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">$ rulesync check --diff</text>
+<text x="916" y="283" font-size="18" fill="#ffb485" font-weight="700" text-anchor="end" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">EXIT 1</text>
+<text x="43" y="323" font-size="19" fill="#ffb485" font-weight="600" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace">Check failed: 4 issue(s) across 4 target(s).</text>
 </svg>
